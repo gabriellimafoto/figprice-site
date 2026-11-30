@@ -528,13 +528,14 @@ document.addEventListener('click',function(e){var a=e.target.closest&&e.target.c
       <h1><span>Quanto fica?</span><span>Responda em</span><span>30 segundos.</span></h1>
       <p class="lead">O FigPrice monta o orçamento de estátuas e action figures pintadas à mão. Você marca o que a peça tem (escala, pele, metálico, base, translúcido, embalagem) e o valor aparece na hora, com a mensagem pronta para mandar no WhatsApp do cliente.</p>
       <div class="acoes">
-        <a class="btn btn-latao" href="#preco">Assine agora</a>
-        <a class="btn btn-linha" href="#como">Como funciona</a>
+        <a class="btn btn-latao" href="app?teste=1" id="tgBotao" style="display:none">Testar 7 dias grátis</a>
+        <a class="btn btn-latao" href="#preco" id="tgAssine">Assine agora</a>
+        <a class="btn btn-linha" href="#como" id="tgComo">Como funciona</a>
       </div>
       <div class="garantias">
-        <span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5L20 7"/></svg>Assinatura mensal ou anual</span>
+        <span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5L20 7"/></svg><b id="tgG1" style="font-weight:inherit">Assinatura mensal ou anual</b></span>
         <span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5L20 7"/></svg>Funciona sem internet</span>
-        <span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5L20 7"/></svg>7 dias de garantia</span>
+        <span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5L20 7"/></svg><b id="tgG3" style="font-weight:inherit">7 dias de garantia</b></span>
       </div>
     </div>
     <div class="palco" aria-hidden="true">
@@ -1027,6 +1028,16 @@ new IntersectionObserver(es=>es.forEach(e=>e.isIntersecting?liga():desliga()),{t
 })();
 /* fotos repetidas (a mesma estátua do "preço diferente") */
 document.querySelectorAll("img[data-copia]").forEach(im => { const o = document.querySelector('.foto img[alt*="' + im.dataset.copia + '"]'); if (o) im.src = o.src; });
+/* 29/11 TESTE GRÁTIS (desenho aprovado 21/11): DESLIGADO. Só aparece com ?teste_gratis=1 no endereço, até o Gabriel dizer
+   "pode lançar o teste gratuito" (aí basta trocar TESTE_GRATIS_LIGADO para true e ligar a propriedade TESTE_GRATIS no script). */
+(() => {
+  const TESTE_GRATIS_LIGADO = true; /* LANÇADO 30/11 (Gabriel: "pode lançar tudo") */
+  if (!TESTE_GRATIS_LIGADO && !new URLSearchParams(location.search).has("teste_gratis")) return;
+  const $ = id => document.getElementById(id);
+  $("tgBotao").style.display = ""; $("tgAssine").textContent = "Ver planos"; $("tgAssine").className = "btn btn-linha"; $("tgComo").style.display = "none";
+  $("tgG1").textContent = "Sem cartão: entra com o Google"; $("tgG3").textContent = "Garantia de 7 dias ao assinar";
+  $("tgBotao").addEventListener("click", () => { try{ if (window.fbq) fbq("track", "StartTrial"); }catch(_){} });
+})();
 </script>
 </body>
 </html>

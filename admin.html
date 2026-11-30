@@ -18,7 +18,8 @@ body{margin:0;background:var(--bg);color:var(--ink);font-family:"Figtree",system
 main{width:min(1200px,100% - 32px);margin:0 auto;padding:24px 0 60px}
 h1,h2{font-family:"Bricolage Grotesque",system-ui,sans-serif;letter-spacing:-.02em;margin:0}
 h1{font-size:1.8rem}
-.topo{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:20px}
+.topo{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:20px;flex-wrap:wrap}
+.topo > div > .btn{flex:0 0 auto} /* 29/11: com o botão Teste grátis, em 320 px os botões encolhiam e cortavam o texto; agora quebram de linha */
 .card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:20px}
 .login{max-width:420px;margin:60px auto}
 label{display:block;font-weight:700;margin:14px 0 6px}
@@ -222,6 +223,18 @@ html,body{overflow-x:clip}
 .tag.cancelou{background:transparent;color:var(--muted);border:1px solid #4a4540;vertical-align:2px;font-weight:700}
 .lic .cab > .tag.apagado{opacity:.4}
 .abas-m{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 12px}
+/* 29/11 aba Teste grátis */
+#dlgTeste{width:min(600px,100% - 32px)}
+.tgr-num{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:6px 0 12px}
+.tgr-num div{background:var(--fundo);border:1px solid var(--line);border-radius:14px;padding:10px 6px;text-align:center;min-width:0}
+.tgr-num b{display:block;font-size:1.35rem}.tgr-num small{display:block;color:var(--muted);font-size:.74rem;line-height:1.25}
+.tgr-num div.ouro{border-color:var(--ouro)}.tgr-num div.ouro b{color:var(--ouro)}
+.tgr-planos{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 12px}
+.tgr-planos span{background:var(--fundo);border:1px solid var(--line);border-radius:20px;padding:4px 10px;font-size:.82rem}
+.tgr-planos span b{color:var(--ouro)}
+.re-st.testando{background:var(--verde);color:#11201e}.re-st.assinou{background:var(--ouro);color:#2a2420}.re-st.acabou,.re-st.bloqueado{background:#3a2a20;color:var(--muted)}
+.tgr-obs{display:block;margin-top:6px;color:var(--vermelho);font-size:.82rem;font-weight:700}
+.tgr-l{display:block;color:var(--muted);font-size:.84rem;margin-top:3px;overflow-wrap:anywhere}
 .abas-m button{background:var(--fundo);border:1px solid var(--line);border-radius:20px;padding:6px 12px;font:inherit;font-size:.88rem;color:var(--ink);cursor:pointer}
 .abas-m button[aria-selected="true"]{background:var(--ouro);border-color:var(--ouro);color:#2a2420;font-weight:700}
 .abas-m button i{font-style:normal;opacity:.7;margin-left:4px}
@@ -253,7 +266,9 @@ html,body{overflow-x:clip}
   h1{font-size:1.35rem}
   .topo{margin-bottom:10px;gap:8px}
   .topo{flex-wrap:wrap}
-  .topo > div{width:100%;display:grid !important;grid-template-columns:1.3fr 1.2fr 1fr .7fr;gap:6px !important}
+  .topo > div{width:100%;display:grid !important;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px !important}
+  /* 29/11: 5 botões (entrou Teste grátis): 3 em cima e 2 embaixo, sem cortar texto */
+  .topo > div > .btn{grid-column:span 2}.topo > div > #atualizar,.topo > div > #sair{grid-column:span 3}
   .topo .btn{min-height:36px;padding:6px 4px;font-size:.82rem;white-space:nowrap;min-width:0;overflow:hidden;text-overflow:ellipsis}
   .dash{gap:8px;margin-bottom:10px}
   .dash-topo{gap:8px}
@@ -278,13 +293,17 @@ html,body{overflow-x:clip}
   .cupons h3{margin:0 0 6px}
   .cupons .cl{gap:6px}
   .cupons button{white-space:nowrap;padding:4px 10px;font-size:.82rem}
-  #dlgReemb{width:calc(100% - 16px);max-width:none;padding:16px 14px}
+  #dlgReemb,#dlgTeste{width:calc(100% - 16px);max-width:none;padding:16px 14px}
+  .tgr-num{grid-template-columns:repeat(2,minmax(0,1fr))}
+  #dlgTeste .abas-m{display:grid;grid-template-columns:1fr 1fr}
   #dlgReemb .abas-m{display:grid;grid-template-columns:1fr 1fr}
   .cupons p{display:none}
   .dash-todas{font-size:.78rem}
   .barra{margin:10px 0}
   .lic{padding:12px 12px 22px}
 }
+/* 29/11: celular bem pequeno (320 px): botões do topo com letra menor para "+ Nova licença" caber */
+@media (max-width:360px){ #telaPainel .topo .btn{font-size:.72rem;padding:6px 2px} }
 </style>
 </head>
 <body>
@@ -308,7 +327,7 @@ html,body{overflow-x:clip}
   </section>
 
   <section id="telaPainel" hidden>
-    <div class="topo"><h1>Licenças</h1><div style="display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end"><button class="btn ouro" id="abrirNova">+ Nova licença</button><button class="btn" id="abrirReemb">Movimento</button><button class="btn" id="atualizar">Atualizar</button><button class="btn" id="sair">Sair</button></div></div>
+    <div class="topo"><h1>Licenças</h1><div style="display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end"><button class="btn ouro" id="abrirNova">+ Nova licença</button><button class="btn" id="abrirTeste">Teste grátis</button><button class="btn" id="abrirReemb">Movimento</button><button class="btn" id="atualizar">Atualizar</button><button class="btn" id="sair">Sair</button></div></div>
     <p class="carregando" id="carregando" hidden>Atualizando…</p>
     <button type="button" class="aviso-erros" id="avisoErros" hidden></button>
     <div class="stats card" id="stats"></div>
@@ -322,6 +341,7 @@ html,body{overflow-x:clip}
     </dialog>
     <dialog id="dlgAcoes"></dialog>
     <dialog id="dlgReemb"></dialog>
+    <dialog id="dlgTeste"></dialog>
     <div class="barra">
       <input id="busca" type="search" placeholder="Buscar por e-mail ou nome">
 
@@ -391,7 +411,7 @@ function mostrar(){
   $("telaLogin").hidden = !!token; $("telaPainel").hidden = !token;
   if (!token) return;
   try{ if (!localStorage.getItem("ff_admin_aparelho_ok")) api({acao: "admin_aparelho", aparelho: aparelhoAdmin()}).then(j => { if (j && j.ok) localStorage.setItem("ff_admin_aparelho_ok", "1"); }).catch(() => {}); }catch(_){}
-  try{ const c = JSON.parse(localStorage.getItem("ff_admin_cache") || "null"); if (Array.isArray(c) && !dados.length){ dados = c; desenhar(); } }catch(_){}
+  try{ const c = JSON.parse(localStorage.getItem("ff_admin_cache") || "null"); if (Array.isArray(c) && !dados.length){ dados = c.filter(l => !ehTesteGratis(l)); desenhar(); } }catch(_){}
   carregar();
 }
 /* 24/11 (Gabriel: "alguém pediu o código do admin à 1h"): o campo de e-mail vem VAZIO para quem nunca entrou (antes vinha com o
@@ -439,6 +459,7 @@ $("atualizar").onclick = () => carregar();
 /* 13/11 (Gabriel): selo com o plano + a situação financeira. "cancelado" = cancelou a renovação E o prazo pago já acabou (está sem acesso);
    enquanto ainda tem dias pagos continua "ativo" com a etiqueta "renovação cancelada". */
 function seloSituacao(l, s){
+  if (gratis(l)) return s === "ativo" ? "Teste grátis" : s === "vencida" ? "Teste acabou" : "Teste bloqueado"; /* 29/11: teste grátis sem cartão (script v44) */
   const pro = l.cortesia || /^(pro|upgrade)/.test(String(l.proTipo || "")) || (l.pro && l.proTipo !== "teste");
   const plano = pro ? "Pro" : "Básico";
   if (s === "ativo") return (l.pro && l.proTipo !== "teste" ? "Pro" : "Básico") + " ativo"; /* agora: Pro que acabou e ficou no básico = Básico ativo */
@@ -461,18 +482,20 @@ const dataBR = t => t ? new Date(t).toLocaleDateString("pt-BR") : "";
 async function carregar(){
   $("carregando").hidden = false; if (dados.length) $("lista").classList.add("velha");
   /* 18/11: os 4 pedidos saem JUNTOS (antes o resumo, os reembolsos e os motivos só começavam depois da lista: ~8 s em fila). Com o script v32 a leitura não espera trava. */
-  carregarReemb(); carregarFeedback().catch(() => {}); carregarResumo(); carregarErros();
-  try{ const j = await api({acao: "admin_listar"}); if (!j.ok){ toast(j.erro || "Erro ao carregar"); return; } dados = j.licencas; try{ localStorage.setItem("ff_admin_cache", JSON.stringify(dados)); }catch(_){} desenhar(); }
+  carregarReemb(); carregarFeedback().catch(() => {}); carregarResumo(); carregarErros(); carregarTestes();
+  try{ const j = await api({acao: "admin_listar"}); if (!j.ok){ toast(j.erro || "Erro ao carregar"); return; } dados = j.licencas.filter(l => !ehTesteGratis(l)); /* 29/11: o teste grátis fica na aba própria */ try{ localStorage.setItem("ff_admin_cache", JSON.stringify(dados)); }catch(_){} desenhar(); }
   catch(e){ toast(dados.length ? "O Google não respondeu agora. Mostrando a última lista salva; toque em Atualizar." : "O Google não respondeu agora. Toque em Atualizar."); }
   finally{ $("carregando").hidden = true; $("lista").classList.remove("velha"); }
 }
 /* (5.0) quem é quem. manual = criada no admin (pedido "painel") ou sem pedido de compra; pagante = ativa e veio de uma compra;
    assinante = pagante com prazo (mensal ou anual). Cortesia e teste nunca viram assinatura sozinhos. */
 const manual = l => { const p = String(l.pedido || "").trim(); return !p || p === "painel" || p === "manual"; };
-const pagante = l => situacao(l) === "ativo" && !manual(l);
+/* 29/11: teste grátis sem cartão (script v44, Plano "teste") não é assinante nem receita */
+const gratis = l => String(l.plano || "") === "teste";
+const pagante = l => situacao(l) === "ativo" && !manual(l) && !gratis(l);
 const assinante = l => pagante(l) && !!l.validoAte;
 const cancelouRenov = l => !!String(l.cancelado || "").trim();
-const testando = l => situacao(l) === "ativo" && l.proTipo === "teste" && !!l.proAte && Date.now() < l.proAte;
+const testando = l => situacao(l) === "ativo" && (l.proTipo === "teste" || gratis(l)) && !!l.proAte && Date.now() < l.proAte;
 const proPago = l => /^(pro|upgrade)/.test(String(l.proTipo || "")) && !!l.proAte && Date.now() < l.proAte;
 /* quanto essa licença rende por mês se continuar renovando (anual dividido por 12). Renovação cancelada não conta. */
 /* 16/11 (Gabriel): quem está com a COBRANÇA PAUSADA (plano mensal com validade mais de 40 dias à frente: tempo dado pelo admin,
@@ -513,10 +536,10 @@ function desenhar(){
     manual: l => situacao(l) === "ativo" && manual(l),
     comprada: l => pagante(l) && !l.validoAte && !l.cortesia,
     teste: testando,
-    pro: l => !!l.pro && situacao(l) === "ativo",
+    pro: l => !!l.pro && situacao(l) === "ativo" && !gratis(l),
     basico: l => !l.pro && situacao(l) === "ativo",
-    vencendo: l => situacao(l) === "ativo" && l.validoAte && l.validoAte - Date.now() < 7 * DIA,
-    vencida: l => situacao(l) === "vencida",
+    vencendo: l => situacao(l) === "ativo" && !gratis(l) && l.validoAte && l.validoAte - Date.now() < 7 * DIA,
+    vencida: l => situacao(l) === "vencida" && !gratis(l),
     bloqueado: l => situacao(l) === "bloqueado",
     reembolsada: l => situacao(l) === "reembolsada" || situacao(l) === "contestada"
   };
@@ -930,6 +953,67 @@ function abrirReemb(){
 /* abre NA HORA com o que já foi carregado junto da lista; depois atualiza por trás */
 let feedbacks = null;
 async function carregarFeedback(){ const j = await api({acao: "admin_feedback"}); if (j && j.ok) feedbacks = j; return j; }
+/* 29/11 TESTE GRÁTIS (script v44): aba própria, separada de quem assina (Gabriel 29/11). Começaram, testando, assinaram (e qual
+   plano), acabaram sem assinar, conversão e quem foi barrado. Quem assinou com OUTRO e-mail o script acha pelo aparelho. */
+function ehTesteGratis(l){ return String((l && l.plano) || "") === "teste"; }
+let testesTG = null, testesErro = "", abaTG = "testando";
+async function carregarTestes(){
+  try{ const j = await api({acao: "admin_testes"}); if (j && j.ok){ testesTG = j; testesErro = ""; } else testesErro = (j && j.erro) || "O script ainda não tem a aba do teste grátis (precisa da v44).";
+    contarTestes(); if ($("dlgTeste").open) abrirTestes(); }catch(_){ testesErro = "O Google não respondeu agora."; if ($("dlgTeste").open) abrirTestes(); }
+}
+function contarTestes(){
+  const b = $("abrirTeste"); if (b.querySelector(".n")) b.querySelector(".n").remove();
+  const n = testesTG ? testesTG.testes.filter(x => x.situacao === "testando").length : 0;
+  if (n){ const sp = document.createElement("span"); sp.className = "n"; sp.textContent = n; b.appendChild(sp); }
+}
+const planoTG = x => (/^pro /.test(x.proTipo) ? "Pro " : /^upgrade/.test(x.proTipo) ? "Básico + Upgrade " : "Básico ") + (x.plano === "anual" ? "anual" : x.plano === "mensal" ? "mensal" : x.plano || "");
+function abrirTestes(){
+  const d = $("dlgTeste"), E = (tag, cls, txt) => { const e = document.createElement(tag); if (cls) e.className = cls; if (txt != null) e.textContent = txt; return e; };
+  const dt = v => v ? new Date(v).toLocaleDateString("pt-BR", {day: "2-digit", month: "2-digit"}) : "?";
+  const R$ = v => "R$ " + Number(v || 0).toLocaleString("pt-BR", {minimumFractionDigits: 2, maximumFractionDigits: 2});
+  const cab = E("div", "dlg-cab"); cab.innerHTML = '<h2>Teste grátis</h2><button class="fechar" aria-label="Fechar">×</button>'; cab.querySelector("button").onclick = () => d.close();
+  const corpo = E("div"); corpo.style.cssText = "max-height:68vh;overflow:auto";
+  if (!testesTG){ corpo.appendChild(E("p", "nota", testesErro || "Carregando…")); d.replaceChildren(cab, corpo); if (!d.open) d.showModal(); return; }
+  const T = testesTG.testes || [], B = testesTG.barrados || [];
+  const grupo = {testando: T.filter(x => x.situacao === "testando"), assinou: T.filter(x => x.situacao === "assinou"), acabou: T.filter(x => x.situacao === "acabou" || x.situacao === "bloqueado")};
+  const fim = grupo.assinou.length + grupo.acabou.length, taxa = fim ? Math.round(100 * grupo.assinou.length / fim) : null;
+  const num = (n, rot, cls) => { const b = E("div", cls || ""); b.append(E("b", "", String(n)), E("small", "", rot)); return b; };
+  const nums = E("div", "tgr-num"); nums.append(num(T.length, "começaram"), num(grupo.testando.length, "testando agora"), num(grupo.assinou.length, "assinaram", "ouro"), num(taxa === null ? "—" : taxa + "%", "conversão (de quem já terminou)", "ouro"));
+  corpo.appendChild(nums);
+  if (grupo.assinou.length){
+    const por = {}; grupo.assinou.forEach(x => { const k = planoTG(x); por[k] = (por[k] || 0) + 1; });
+    const pl = E("div", "tgr-planos"); Object.entries(por).sort((a, b) => b[1] - a[1]).forEach(([k, n]) => { const sp = E("span"); sp.append(E("b", "", String(n)), " " + k); pl.appendChild(sp); });
+    const soma = grupo.assinou.reduce((a, x) => a + (Number(x.valor) || 0), 0); if (soma) pl.appendChild(E("span", "", "1ª cobrança: " + R$(soma)));
+    corpo.appendChild(pl);
+  }
+  if (!T.length && !B.length) corpo.appendChild(E("p", "nota", "Ninguém fez o teste grátis ainda. Ele só abre para todo mundo quando a propriedade TESTE_GRATIS do script estiver \"on\"."));
+  const abas = E("div", "abas-m"); abas.setAttribute("role", "tablist");
+  [["testando", "Testando", grupo.testando.length], ["assinou", "Assinaram", grupo.assinou.length], ["acabou", "Não assinaram", grupo.acabou.length], ["barrados", "Barrados", B.length]].forEach(([id, nome, k]) => {
+    const b = E("button", "", nome); b.type = "button"; b.setAttribute("role", "tab"); b.setAttribute("aria-selected", String(abaTG === id)); b.append(E("i", "", String(k))); b.onclick = () => { abaTG = id; abrirTestes(); }; abas.appendChild(b); });
+  corpo.appendChild(abas);
+  const ROT = {testando: "testando", assinou: "assinou", acabou: "não assinou", bloqueado: "bloqueado"};
+  if (abaTG === "barrados"){
+    corpo.appendChild(E("p", "nota", "Quem tentou fazer o teste de novo. Barrou por engano? Na planilha, aba \"Teste gratis\", escreva sim na coluna Liberado da linha da pessoa e peça para ela tentar de novo."));
+    if (!B.length) corpo.appendChild(E("p", "nota", "Ninguém foi barrado."));
+    const MOT = {aparelho: "este aparelho já fez o teste com outro e-mail", marca: "mesma marca de aparelho de outro teste", email: "este e-mail já fez o teste"};
+    B.slice().reverse().forEach(x => { const it = E("div", "re-item"); it.append(E("b", "", x.email), E("span", "tgr-l", dt(x.data) + " · " + (MOT[x.motivo] || x.motivo) + (x.aparelho ? " · " + x.aparelho : "") + (x.liberado ? " · LIBERADO" : ""))); corpo.appendChild(it); });
+  } else {
+    const lista = grupo[abaTG] || [];
+    if (!lista.length) corpo.appendChild(E("p", "nota", abaTG === "testando" ? "Ninguém testando agora." : abaTG === "assinou" ? "Ninguém assinou depois do teste ainda." : "Ninguém terminou o teste sem assinar."));
+    lista.slice().sort((a, b) => (b.data || 0) - (a.data || 0)).forEach(x => {
+      const it = E("div", "re-item"), t = E("b", "", x.nome || x.email); t.appendChild(E("span", "re-st " + x.situacao, ROT[x.situacao] || x.situacao)); it.appendChild(t);
+      it.appendChild(E("span", "tgr-l", x.email + (x.aparelho ? " · " + x.aparelho : "")));
+      const dias = x.fim ? Math.ceil((x.fim - Date.now()) / 864e5) : null;
+      it.appendChild(E("span", "tgr-l", "Começou " + dt(x.data) + (x.situacao === "testando" ? " · " + (dias > 1 ? "faltam " + dias + " dias" : dias === 1 ? "acaba amanhã" : "acaba hoje") : " · fim " + dt(x.fim))
+        + (x.mais ? " · usou +3 dias" : "") + (x.emails ? " · e-mails " + x.emails.split(",").join(", ") : "")));
+      if (x.situacao === "assinou") it.appendChild(E("span", "tgr-l", "Assinou " + planoTG(x) + (x.comprou ? " em " + dt(x.comprou) : "") + (x.valor ? " · " + R$(x.valor) : "") + (x.outroEmail ? " · com outro e-mail: " + x.outroEmail : "")));
+      if (x.obs && /MESMO|MESMOS/.test(x.obs)) it.appendChild(E("span", "tgr-obs", "⚠ " + x.obs.split(" · ")[0].replace("MESMO ESTÚDIO de", "mesmo estúdio de").replace("MESMOS CLIENTES de", "mesmos clientes de").replace("MESMA MARCA (fraca) de", "mesmo modelo de aparelho de")));
+      corpo.appendChild(it);
+    });
+  }
+  d.replaceChildren(cab, corpo); if (!d.open) d.showModal();
+}
+$("abrirTeste").onclick = () => { abrirTestes(); carregarTestes(); };
 $("abrirReemb").onclick = () => { abrirReemb(); carregarReemb().then(() => { if ($("dlgReemb").open) abrirReemb(); }); carregarFeedback().then(() => { if ($("dlgReemb").open && abaMov === "motivos") abrirReemb(); }).catch(() => {}); };
 $("busca").oninput = desenhar;
 $("abrirNova").onclick = () => { $("dlgNova").showModal(); $("nNome").focus(); };

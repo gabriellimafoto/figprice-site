@@ -96,7 +96,8 @@ const esc = t => String(t == null ? "" : t).replace(/[&<>"']/g, c => ({"&": "&am
 const iniciais = n => (String(n || "").trim().split(/\s+/).filter(Boolean).slice(0, 2).map(p => p[0]).join("") || "★").toUpperCase();
 const LOG = "https://script.google.com/macros/s/AKfycbw4T6NZEemGmCQf1r_PoYeMVFq57wtigSd-XYc711VnBA5y58V0UBnkNgGv0e1bOqFixw/exec";
 let nLog = 0;
-function registrar(t){ if (!/(^|.)figprice.com.br$/.test(location.hostname) || nLog++ > 3) return; /* só o site de verdade (os testes não sujam os Logs) */ try{ navigator.sendBeacon(LOG, JSON.stringify({acao: "log_site", pagina: "/c", erro: String(t).slice(0, 700), ua: navigator.userAgent.slice(0, 120)})); }catch(_){} }
+function registrar(t, ehAviso){ if (!/(^|.)figprice.com.br$/.test(location.hostname) || nLog++ > 3) return; /* só o site de verdade (os testes não sujam os Logs) */ try{ navigator.sendBeacon(LOG, JSON.stringify({acao: "log_site", pagina: "/c", tipo: ehAviso ? "aviso" : "erro", erro: String(t).slice(0, 700), ua: navigator.userAgent.slice(0, 120)})); }catch(_){} }
+window.__registrar = registrar; /* testes */
 addEventListener("error", e => { if (e.filename && /figprice/.test(e.filename)) registrar((e.message || "erro") + " @" + (e.lineno || "")); });
 function aviso(t, d, cod, tentar){ app.innerHTML = '<div class="aviso"><b>' + esc(t) + '</b><span>' + esc(d) + '</span>' + (tentar ? '<br><button type="button">Tentar de novo</button>' : '') + (cod ? '<small>código: ' + esc(cod) + '</small>' : '') + '</div>';
   const b = app.querySelector(".aviso button"); if (b) b.onclick = () => { app.innerHTML = '<div class="roda"></div>'; carregar(); }; }
@@ -106,29 +107,43 @@ let cat = null;
 async function carregar(){
   const id = decodeURIComponent(location.hash.slice(1)).replace(/[^\w-]/g, "");
   if (!id){ aviso("Link incompleto", "Peça o link do catálogo de novo para o estúdio."); return; }
-  let erro = "", naoAchou = 0;
-  /* 1º: a ponte (não sofre o bloqueio de endereço de internet) */
-  try{ const r = await buscar(PONTE + "?acao=catalogo&cat=" + encodeURIComponent(id), 15000); const j = await r.json();
-    if (j && j.v === 1 && Array.isArray(j.pecas)) cat = j;
-    else if (j && j.erro === "indisponivel") naoAchou = 1;
-    else erro = "ponte: " + ((j && (j.erro + " " + (j.status || ""))) || r.status);
-  }catch(e){ erro = "ponte: " + ((e && e.name === "AbortError") ? "demorou demais" : String((e && e.message) || e)); }
-  const tentativas = [[0, 0, 12000], [1, 1200, 12000], [0, 3000, 15000], [1, 5000, 20000]]; /* [endereço, pausa antes, tempo máximo] */
-  for (let vez = 0; vez < tentativas.length && !cat && naoAchou < 2; vez++){
-    const [h, pausa, ms] = tentativas[vez];
-    if (pausa) await new Promise(ok => setTimeout(ok, pausa));
-    try{
-      const r = await buscar(arq(id, h), ms);
-      const mot = r.ok ? "" : await motivo(r);
-      if (r.status === 404 || (r.status === 403 && !/rateLimit|quota|dailyLimit|keyInvalid|referer|API_KEY|accessNotConfigured/i.test(mot))){
-        if (++naoAchou >= 2){ registrar("catálogo indisponível " + mot + " " + id.slice(0, 6)); aviso("Este catálogo não está disponível", "O estúdio pode ter parado de compartilhar. Peça um link novo para ele."); return; }
-        erro = mot; continue; } /* o Google às vezes diz "não encontrado" por um instante logo depois de o app atualizar o arquivo */
-      if (!r.ok){ erro = mot; continue; }
-      cat = await r.json(); hostBom = h;
-    }catch(e){ erro = (e && e.name === "AbortError" ? "demorou demais" : String((e && e.message) || e)) + " (" + HOSTS[h] + ")"; }
+  let erro = "", naoAchou = 0, ponteFim = false, driveFim = false;
+  /* 30/11 (varredura de erros: catálogo que só abriu em ~15 s): a ponte e o Drive CORREM JUNTOS. A ponte sai na frente; se não
+     responder em 4 s, o Drive começa também (sem cancelar a ponte). Vale a primeira resposta boa. */
+  const ponte = (async () => {
+    try{ const r = await buscar(PONTE + "?acao=catalogo&cat=" + encodeURIComponent(id), 15000); const j = await r.json();
+      if (j && j.v === 1 && Array.isArray(j.pecas)){ if (!cat) cat = j; }
+      else if (j && j.erro === "indisponivel") naoAchou++;
+      else erro = "ponte: " + ((j && (j.erro + " " + (j.status || ""))) || r.status);
+    }catch(e){ erro = "ponte: " + ((e && e.name === "AbortError") ? "demorou demais" : String((e && e.message) || e)); }
+    ponteFim = true;
+  })();
+  const drive = async () => {
+    const tentativas = [[0, 0, 12000], [1, 1200, 12000], [0, 3000, 15000], [1, 5000, 20000]]; /* [endereço, pausa antes, tempo máximo] */
+    for (let vez = 0; vez < tentativas.length && !cat && naoAchou < 2; vez++){
+      const [h, pausa, ms] = tentativas[vez];
+      if (pausa) await new Promise(ok => setTimeout(ok, pausa));
+      if (cat) break;
+      try{
+        const r = await buscar(arq(id, h), ms);
+        const mot = r.ok ? "" : await motivo(r);
+        if (r.status === 404 || (r.status === 403 && !/rateLimit|quota|dailyLimit|keyInvalid|referer|API_KEY|accessNotConfigured/i.test(mot))){
+          naoAchou++; erro = mot; continue; } /* o Google às vezes diz "não encontrado" por um instante logo depois de o app atualizar o arquivo */
+        if (!r.ok){ erro = mot; continue; }
+        const j = await r.json(); if (!cat){ cat = j; hostBom = h; }
+      }catch(e){ erro = (e && e.name === "AbortError" ? "demorou demais" : String((e && e.message) || e)) + " (" + HOSTS[h] + ")"; }
+    }
+    driveFim = true;
+  };
+  await Promise.race([ponte, new Promise(ok => setTimeout(ok, 4000))]);
+  if (!cat && !(ponteFim && naoAchou >= 2)){
+    if (!ponteFim) erro = erro || "ponte: lenta (4 s)";
+    const d = drive();
+    /* espera: achou (por qualquer um) ou os dois terminaram */
+    await new Promise(ok => { const ver = () => { if (cat || (ponteFim && driveFim) || (naoAchou >= 2 && driveFim)) ok(); }; ponte.then(ver); d.then(ver); });
   }
-  if (cat && erro) registrar("abriu depois de falhar: " + erro + " " + id.slice(0, 6)); /* para acompanhar se as falhas passageiras continuam */
-  if (!cat && naoAchou >= 2){ aviso("Este catálogo não está disponível", "O estúdio pode ter parado de compartilhar. Peça um link novo para ele."); return; }
+  if (cat && erro) registrar("abriu depois de falhar: " + erro + " " + id.slice(0, 6), true); /* aviso (não erro): para acompanhar se as falhas passageiras continuam */
+  if (!cat && naoAchou >= 2){ registrar("catálogo indisponível " + erro + " " + id.slice(0, 6), true); aviso("Este catálogo não está disponível", "O estúdio pode ter parado de compartilhar. Peça um link novo para ele."); return; }
   if (!cat){ registrar("não abriu o catálogo: " + erro + " " + id.slice(0, 6)); aviso("Não deu para abrir o catálogo", "O Google demorou para responder. Tente de novo em instantes.", erro, true); return; }
   const pecas = (cat.pecas || []).filter(p => p && p.f && p.f.length);
   document.title = (cat.estudio ? cat.estudio + " · " : "") + "Catálogo de peças";
