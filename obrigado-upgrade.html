@@ -43,10 +43,10 @@ li p{margin:0;color:#d8ccbb}
 !function(f,b,e,v,n,t,s){if(f.fbq)return;n=f.fbq=function(){n.callMethod?n.callMethod.apply(n,arguments):n.queue.push(arguments)};if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';n.queue=[];t=b.createElement(e);t.async=!0;t.src=v;s=b.getElementsByTagName(e)[0];s.parentNode.insertBefore(t,s)}(window,document,'script','https://connect.facebook.net/en_US/fbevents.js');
 fbq('init','29529068630023708');fbq('track','PageView');
 (function(){var c=null;try{c=JSON.parse(localStorage.getItem('fp_compra')||'null')}catch(_){ }
-if(c&&c.pago)return;var n=(c&&Date.now()-c.t<864e5)?c.n:'Upgrade Pro',val=(c&&Date.now()-c.t<864e5)?c.v:20;
-try{if(sessionStorage.getItem('fp_px'))return;sessionStorage.setItem('fp_px','1')}catch(_){ }
+var rec=c&&Date.now()-c.t<864e5&&/upgrade/i.test(c.n||'');if(rec&&c.pago)return;var n=rec?c.n:'Upgrade Pro',val=rec?c.v:20;
+try{if(sessionStorage.getItem('fp_px_upg'))return;sessionStorage.setItem('fp_px_upg','1')}catch(_){ }
 fbq('track','Purchase',{content_name:n,value:val,currency:'BRL'});
-try{if(c){c.pago=1;localStorage.setItem('fp_compra',JSON.stringify(c))}}catch(_){ }})();
+try{if(rec){c.pago=1;localStorage.setItem('fp_compra',JSON.stringify(c))}}catch(_){ }})();
 </script>
 <noscript><img height="1" width="1" style="display:none" alt="" src="https://www.facebook.com/tr?id=29529068630023708&ev=PageView&noscript=1"></noscript>
 </head>
@@ -60,7 +60,7 @@ try{if(c){c.pago=1;localStorage.setItem('fp_compra',JSON.stringify(c))}}catch(_)
     <li><b>Não liberou?</b><p>Vá em <b style="display:inline;font-size:inherit">Configurações &gt; Seu plano</b> e toque em <b style="display:inline;font-size:inherit">Já paguei: conferir agora</b>. Use a internet nessa hora.</p></li>
     
   </ol>
-  <div class="pastas" style="margin-top:20px"><span>Clientes</span><span>Pagamentos</span><span>Catálogo</span><span>Fila de peças</span><span>Painel</span></div>
+  <div class="pastas" style="margin-top:20px"><span>Clientes</span><span>Pagamentos</span><span>Catálogo com fotos</span><span>Fila de peças</span><span>Envios</span><span>Despesas</span><span>Painel</span></div>
   <a class="btn" href="/app">Abrir o FigPrice</a>
   <p class="nota">Pagou com outro e-mail, diferente do da sua licença? Fale com a gente pelo e-mail <a href="mailto:contato@figprice.com.br">contato@figprice.com.br</a> que a gente junta tudo.</p>
 </main>

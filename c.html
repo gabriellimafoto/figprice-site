@@ -28,6 +28,16 @@ header p{margin:6px 0 0;color:var(--muted);font-size:.9rem}
 .g{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;padding:0 16px;max-width:1100px;margin:0 auto}
 .g.dois{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;max-width:640px}
 @media(min-width:600px){.g{grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:14px}.g.dois{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.barra-f{max-width:1100px;margin:0 auto 12px;padding:0 16px}
+.barra-f input{width:100%;padding:11px 14px;border-radius:12px;border:1px solid var(--line);background:var(--surface);color:var(--ink);font:inherit;font-size:16px;outline:none}
+.barra-f input:focus{border-color:var(--gold)}
+.chips{display:flex;gap:6px;overflow-x:auto;padding:8px 0 2px;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+.chips::-webkit-scrollbar{display:none}
+.chip-f{flex:none;border:1px solid var(--line);background:var(--surface);color:var(--muted);border-radius:999px;padding:6px 12px;font-size:.82rem;font-weight:700;cursor:pointer;transition:transform .1s,background .15s,color .15s}
+.chip-f:active{transform:scale(.95)}
+.chip-f.on{background:var(--gold);border-color:var(--gold);color:#241808}
+.vazio-f{grid-column:1/-1;text-align:center;padding:28px 16px;color:var(--muted)}
+.vazio-f button{margin-top:10px;padding:9px 16px;border-radius:10px;border:1px solid var(--line);background:var(--surface);color:var(--ink);font-weight:700;cursor:pointer}
 .carr{position:fixed;inset:0;z-index:5;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;background:var(--bg);transition:opacity .35s}
 .carr.sai{opacity:0;pointer-events:none}
 .carr .roda{margin:0}
@@ -65,7 +75,7 @@ footer a{color:var(--gold);font-weight:800;text-decoration:none}
 .fw .tg{left:10px;bottom:10px;font-size:.66rem;padding:3px 9px}
 .ct{position:absolute;top:10px;right:10px;padding:3px 9px;border-radius:20px;background:rgba(0,0,0,.6);color:#fff;font-size:.74rem;font-weight:800}
 .dt{display:flex;justify-content:center;gap:7px;margin:16px 0 0;min-height:7px}
-.dt i{width:7px;height:7px;border-radius:50%;background:var(--line);transition:all .3s}
+.dt i{width:8px;height:8px;border-radius:50%;background:var(--line);transition:all .3s;cursor:pointer}
 .dt i.on{width:22px;border-radius:4px;background:var(--gold)}
 .ov h2{margin:14px 0 2px;text-align:center;font-family:"Bricolage Grotesque",sans-serif;font-size:1.5rem;overflow-wrap:anywhere}
 .es{text-align:center;color:var(--muted);font-size:.95rem}
@@ -96,7 +106,7 @@ const esc = t => String(t == null ? "" : t).replace(/[&<>"']/g, c => ({"&": "&am
 const iniciais = n => (String(n || "").trim().split(/\s+/).filter(Boolean).slice(0, 2).map(p => p[0]).join("") || "★").toUpperCase();
 const LOG = "https://script.google.com/macros/s/AKfycbw4T6NZEemGmCQf1r_PoYeMVFq57wtigSd-XYc711VnBA5y58V0UBnkNgGv0e1bOqFixw/exec";
 let nLog = 0;
-function registrar(t, ehAviso){ if (!/(^|.)figprice.com.br$/.test(location.hostname) || nLog++ > 3) return; /* só o site de verdade (os testes não sujam os Logs) */ try{ navigator.sendBeacon(LOG, JSON.stringify({acao: "log_site", pagina: "/c", tipo: ehAviso ? "aviso" : "erro", erro: String(t).slice(0, 700), ua: navigator.userAgent.slice(0, 120)})); }catch(_){} }
+function registrar(t, ehAviso){ if (!/(^|\.)figprice\.com\.br$/.test(location.hostname) || nLog++ > 3) return; /* só o site de verdade (os testes não sujam os Logs) */ try{ navigator.sendBeacon(LOG, JSON.stringify({acao: "log_site", pagina: "/c", tipo: ehAviso ? "aviso" : "erro", erro: String(t).slice(0, 700), ua: navigator.userAgent.slice(0, 120)})); }catch(_){} }
 window.__registrar = registrar; /* testes */
 addEventListener("error", e => { if (e.filename && /figprice/.test(e.filename)) registrar((e.message || "erro") + " @" + (e.lineno || "")); });
 function aviso(t, d, cod, tentar){ app.innerHTML = '<div class="aviso"><b>' + esc(t) + '</b><span>' + esc(d) + '</span>' + (tentar ? '<br><button type="button">Tentar de novo</button>' : '') + (cod ? '<small>código: ' + esc(cod) + '</small>' : '') + '</div>';
@@ -104,7 +114,9 @@ function aviso(t, d, cod, tentar){ app.innerHTML = '<div class="aviso"><b>' + es
 async function buscar(url, ms){ const c = new AbortController(), t = setTimeout(() => c.abort(), ms); try{ return await fetch(url, {signal: c.signal, cache: "no-store"}); }finally{ clearTimeout(t); } }
 const motivo = async r => { try{ const j = await r.clone().json(); const e = j && j.error; return r.status + " " + ((e && e.errors && e.errors[0] && e.errors[0].reason) || (e && e.message) || ""); }catch(_){ return String(r.status); } };
 let cat = null;
+const norm = s => String(s || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().trim();
 async function carregar(){
+  cat = null;
   const id = decodeURIComponent(location.hash.slice(1)).replace(/[^\w-]/g, "");
   if (!id){ aviso("Link incompleto", "Peça o link do catálogo de novo para o estúdio."); return; }
   let erro = "", naoAchou = 0, ponteFim = false, driveFim = false;
@@ -149,49 +161,81 @@ async function carregar(){
   document.title = (cat.estudio ? cat.estudio + " · " : "") + "Catálogo de peças";
   if (!pecas.length){ aviso(cat.estudio || "Catálogo", "Ainda não há peças com foto neste catálogo."); return; }
   const carr = document.createElement("div"); carr.className = "carr"; carr.innerHTML = '<div class="roda"></div><span>Carregando o catálogo…</span>'; document.body.append(carr);
-  app.innerHTML = '<header><div class="lg">' + esc(iniciais(cat.estudio)) + '</div><h1>' + esc(cat.estudio || "Catálogo de peças") + '</h1><p>Toque numa peça para ver as fotos</p></header><div class="g"></div>'
-    + '<footer>Catálogo feito com <a href="https://figprice.com.br/" target="_blank" rel="noopener">FigPrice</a></footer>';
-  const g = app.querySelector(".g"); if (pecas.length <= 4) g.classList.add("dois");
+  const escalas = [...new Set(pecas.map(p => p.e).filter(Boolean))];
+  const temFiltros = pecas.length >= 4 || escalas.length >= 2;
+  app.innerHTML = '<header><div class="lg">' + esc(iniciais(cat.estudio)) + '</div><h1>' + esc(cat.estudio || "Catálogo de peças") + '</h1><p>Toque numa peça para ver as fotos</p></header>'
+    + (temFiltros ? '<div class="barra-f"><input type="search" id="buscaCat" enterkeyhint="search" autocomplete="off" placeholder="Buscar peça…" aria-label="Buscar peça"><div class="chips" id="chipsEsc"></div></div>' : '')
+    + '<div class="g"></div><footer>Catálogo feito com <a href="https://figprice.com.br/" target="_blank" rel="noopener">FigPrice</a></footer>';
+  const g = app.querySelector(".g");
+  let filtroEsc = "", termo = "";
   const prontas = [];
-  pecas.forEach((p, i) => {
-    const c = document.createElement("button"); c.className = "c"; c.type = "button"; c.style.animationDelay = Math.min(i, 18) * .04 + "s";
-    c.innerHTML = '<div class="f"><img alt="" loading="lazy">' + (p.f[0].r ? '<span class="tg">render</span>' : '') + '</div><div class="x"><b>' + esc(p.n) + '</b><small>' + esc(p.e) + '</small></div>';
-    const im = c.querySelector("img"); im.loading = i < 12 ? "eager" : "lazy";
-    prontas.push(new Promise(ok => { const fim = deu => { if (deu) im.classList.add("ok"); else registrar("miniatura não carregou " + i); ok(); };
-      if (p.f[0].t){ im.onload = () => fim(true); im.onerror = () => imgFoto(im, p.f[0].m, fim, 480); im.src = p.f[0].t; } else imgFoto(im, p.f[0].m, fim, 480); }));
-    c.onclick = () => abrir(p); g.append(c);
-  });
-  /* espera as primeiras miniaturas (no máximo 8 s) e mostra tudo de uma vez */
-  await Promise.race([Promise.all(prontas.slice(0, 12)), new Promise(ok => setTimeout(ok, 8000))]);
-  carr.classList.add("sai"); setTimeout(() => carr.remove(), 400);
-  /* depois, baixa as fotos grandes por trás, uma de cada vez, na ordem das peças */
-  (async () => { for (const p of pecas.slice(0, 24)){ await new Promise(ok => { const x = new Image(); x.onload = x.onerror = ok; x.src = IMG(p.f[0].g, 1600); setTimeout(ok, 15000); }); } })(); /* só a foto principal; as outras quando abrir a peça */
+  const montarGrade = (inicial) => {
+    const q = norm(termo);
+    const vis = pecas.filter(p => (!filtroEsc || p.e === filtroEsc) && (!q || norm((p.n || "") + " " + (p.e || "")).includes(q)));
+    g.classList.toggle("dois", vis.length === 1 || vis.length === 2 || vis.length === 4);
+    g.innerHTML = "";
+    if (!vis.length){
+      const vz = document.createElement("div"); vz.className = "vazio-f";
+      vz.innerHTML = '<div>Nenhuma peça encontrada nesse filtro.</div><button type="button">Ver todas as peças</button>';
+      vz.querySelector("button").onclick = () => { filtroEsc = ""; termo = ""; const b = document.getElementById("buscaCat"); if (b) b.value = ""; pintarChips(); montarGrade(false); };
+      g.append(vz); return;
+    }
+    vis.forEach((p, i) => {
+      const c = document.createElement("button"); c.className = "c"; c.type = "button"; c.style.animationDelay = (inicial ? Math.min(i, 18) * .03 : 0) + "s";
+      c.innerHTML = '<div class="f"><img alt="" loading="lazy">' + (p.f[0].r ? '<span class="tg">render</span>' : '') + '</div><div class="x"><b>' + esc(p.n) + '</b><small>' + esc(p.e) + '</small></div>';
+      const im = c.querySelector("img"); im.loading = i < 12 ? "eager" : "lazy";
+      const prom = new Promise(ok => { const fim = deu => { if (deu) im.classList.add("ok"); else registrar("miniatura não carregou " + i); ok(); };
+        if (p.f[0].t){ im.onload = () => fim(true); im.onerror = () => imgFoto(im, p.f[0].m, fim, 480); im.src = p.f[0].t; } else imgFoto(im, p.f[0].m, fim, 480); });
+      if (inicial) prontas.push(prom);
+      c.onclick = () => abrir(p); g.append(c);
+    });
+  };
+  const pintarChips = () => {
+    const cx = document.getElementById("chipsEsc"); if (!cx) return;
+    if (escalas.length < 2){ cx.style.display = "none"; return; }
+    cx.innerHTML = "";
+    [["", "Todas (" + pecas.length + ")"], ...escalas.map(e => [e, e])].forEach(([val, txt]) => {
+      const b = document.createElement("button"); b.type = "button"; b.className = "chip-f" + (filtroEsc === val ? " on" : ""); b.textContent = txt;
+      b.onclick = () => { filtroEsc = filtroEsc === val ? "" : val; pintarChips(); montarGrade(false); }; cx.append(b);
+    });
+  };
+  const bInp = document.getElementById("buscaCat");
+  if (bInp){ bInp.oninput = () => { termo = bInp.value; montarGrade(false); }; bInp.onkeydown = e => { if (e.key === "Enter") bInp.blur(); }; }
+  pintarChips();
+  montarGrade(true);
+  /* espera até 1,8 s pelas primeiras miniaturas e libera progressivamente */
+  await Promise.race([Promise.all(prontas.slice(0, 9)), new Promise(ok => setTimeout(ok, 1800))]);
+  carr.classList.add("sai"); setTimeout(() => carr.remove(), 350);
 }
 function abrir(p){
   const n = p.f.length, ov = document.createElement("div"); ov.className = "ov"; ov.setAttribute("role", "dialog"); ov.setAttribute("aria-modal", "true");
   const fone = String(cat.zap || "").replace(/\D/g, ""), num = fone ? (fone.length <= 11 ? "55" : "") + fone : "";
-  const msg = "Oi! Vi " + (p.n ? "o " + p.n + (p.e ? " " + p.e : "") : "uma peça") + " no seu catálogo e queria um orçamento.";
+  const msg = "Oi! Vi " + (p.n ? p.n + (p.e && !p.n.includes(p.e) ? " " + p.e : "") : "uma peça") + " no seu catálogo e queria um orçamento.";
   ov.innerHTML = '<button class="fe" type="button" aria-label="Fechar">×</button><div class="meio"><div class="tkw"><div class="tk">'
-    + p.f.map((f, k) => '<div class="sl"><div class="fw carregando"><img alt="" data-id="' + esc(f.g) + '">' + (n > 1 ? '<span class="ct">' + (k + 1) + ' / ' + n + '</span>' : '') + (f.r ? '<span class="tg">render</span>' : '') + '</div></div>').join("")
+    + p.f.map((f, k) => '<div class="sl"><div class="fw carregando"><img alt="" data-id="' + esc(f.g) + '" data-t="' + esc(f.t || "") + '">' + (n > 1 ? '<span class="ct">' + (k + 1) + ' / ' + n + '</span>' : '') + (f.r ? '<span class="tg">render</span>' : '') + '</div></div>').join("")
     + '</div>' + (n > 1 ? '<button class="seta esq" type="button" aria-label="Foto anterior">‹</button><button class="seta dir" type="button" aria-label="Próxima foto">›</button>' : '') + '</div>'
     + '<div class="dt">' + (n > 1 ? p.f.map((_, k) => '<i' + (k ? '' : ' class="on"') + '></i>').join("") : '') + '</div>'
     + '<h2>' + esc(p.n) + '</h2><div class="es">' + (p.e ? 'escala ' + esc(p.e) : '') + '</div></div>'
-    + (num ? '<a class="zap" href="https://wa.me/' + num + '?text=' + encodeURIComponent(msg) + '" target="_blank" rel="noopener">' + ZAP + 'Quero orçar essa peça</a><p class="nt">Abre o WhatsApp ' + (cat.estudio ? 'do ' + esc(cat.estudio) : 'do estúdio') + '</p>' : '');
+    + (num ? '<a class="zap" href="https://wa.me/' + num + '?text=' + encodeURIComponent(msg) + '" target="_blank" rel="noopener">' + ZAP + 'Quero orçar essa peça</a><p class="nt">Abre o WhatsApp ' + (cat.estudio ? 'de ' + esc(cat.estudio) : 'do estúdio') + '</p>' : '');
   document.body.append(ov); document.body.style.overflow = "hidden";
-  ov.querySelectorAll(".fw img[data-id]").forEach(im => imgFoto(im, im.dataset.id, () => im.parentNode.classList.remove("carregando")));
+  ov.querySelectorAll(".fw img[data-id]").forEach(im => imgFoto(im, im.dataset.id, deu => { im.parentNode.classList.remove("carregando"); if (!deu && im.dataset.t) im.src = im.dataset.t; }));
   const tk = ov.querySelector(".tk"), dots = [...ov.querySelectorAll(".dt i")];
   const atual = () => Math.round(tk.scrollLeft / (tk.querySelector(".sl").offsetWidth + 12));
+  const irPara = idx => { const w = tk.querySelector(".sl").offsetWidth + 12; tk.scrollTo({left: Math.max(0, Math.min(n - 1, idx)) * w, behavior: "smooth"}); };
   tk.addEventListener("scroll", () => { const k = atual(); dots.forEach((d, j) => d.classList.toggle("on", j === k)); }, {passive: true});
-  const ir = d => { const w = tk.querySelector(".sl").offsetWidth + 12; tk.scrollTo({left: Math.max(0, Math.min(n - 1, atual() + d)) * w, behavior: "smooth"}); };
+  dots.forEach((d, j) => { d.onclick = () => irPara(j); });
+  const ir = d => irPara(atual() + d);
   const e = ov.querySelector(".seta.esq"), dd = ov.querySelector(".seta.dir"); if (e){ e.onclick = () => ir(-1); dd.onclick = () => ir(1); }
-  const fechar = () => { ov.remove(); document.body.style.overflow = ""; removeEventListener("keydown", tecla); };
-  const tecla = ev => { if (ev.key === "Escape"){ if (history.state && history.state.peca) history.back(); else fechar(); } if (ev.key === "ArrowRight") ir(1); if (ev.key === "ArrowLeft") ir(-1); };
+  let fechou = false;
+  const fechar = () => { if (fechou) return; fechou = true; ov.remove(); document.body.style.overflow = ""; removeEventListener("keydown", tecla); removeEventListener("popstate", aoVoltar); };
+  const pedirFechar = () => { if (fechou) return; if (history.state && history.state.peca) history.back(); else fechar(); };
+  const tecla = ev => { if (ev.key === "Escape") pedirFechar(); if (ev.key === "ArrowRight") ir(1); if (ev.key === "ArrowLeft") ir(-1); };
   addEventListener("keydown", tecla);
-  /* o "voltar" do celular fecha a peça em vez de sair do catálogo */
   history.pushState({peca: 1}, "", location.href);
-  const aoVoltar = () => { removeEventListener("popstate", aoVoltar); fechar(); };
+  const aoVoltar = () => fechar();
   addEventListener("popstate", aoVoltar);
-  ov.querySelector(".fe").onclick = () => history.back();
+  ov.querySelector(".fe").onclick = pedirFechar;
+  ov.addEventListener("click", ev => { if (ev.target === ov || ev.target.classList.contains("meio") || ev.target.classList.contains("sl")) pedirFechar(); });
 }
 addEventListener("hashchange", () => { if (!document.querySelector(".ov")) carregar(); });
 carregar();

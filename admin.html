@@ -122,8 +122,9 @@ input,select{width:100%;padding:12px;border-radius:12px;border:1px solid var(--l
 .ac-grupo{background:var(--fundo);border:1px solid var(--line);border-radius:14px;padding:2px}
 .teste-l{display:inline-flex;align-items:center;gap:6px;font-size:.8rem;color:var(--verde)}
 .teste-l.fim{color:var(--muted)}
-#abrirReemb{position:relative}
-#abrirReemb .n{position:absolute;top:-6px;right:-6px;min-width:20px;height:20px;padding:0 5px;border-radius:10px;background:var(--vermelho);color:#fff;font-size:.72rem;font-weight:800;display:grid;place-items:center}
+#abrirReemb,#abrirTeste{position:relative;overflow:visible !important}
+#abrirReemb .n,#abrirTeste .n{position:absolute;top:-6px;right:-6px;min-width:20px;height:20px;padding:0 5px;border-radius:10px;background:var(--vermelho);color:#fff;font-size:.72rem;font-weight:800;display:grid;place-items:center}
+#abrirTeste .n{background:var(--ouro);color:#241808}
 .re-item{border:1px solid var(--line);border-radius:14px;padding:12px;margin:8px 0;background:var(--fundo)}
 .re-item b{display:block;overflow-wrap:anywhere}.re-item.erro{border-color:var(--vermelho)}
 .aviso-erros{display:block;width:100%;margin:0 0 10px;padding:9px 14px;border:1px solid var(--vermelho);border-radius:12px;background:#3a1714;color:#ffc9c2;font:inherit;font-size:.88rem;font-weight:700;text-align:left;cursor:pointer}.aviso-erros[hidden]{display:none}.re-item small{color:var(--muted);display:block;overflow-wrap:anywhere}
@@ -361,7 +362,7 @@ function toast(t){ const e = $("toast"); e.textContent = t; e.hidden = false; cl
    (com o motivo real: código da resposta, trecho da página de erro do Google, tempo, internet) e os toques. Quando existe erro ou falha
    ainda não enviado, manda para a aba Logs da planilha (Email "admin") na próxima vez que o Google responder.
    O Claude lê com: node ler-admin.js logs admin  (e os erros do próprio script: node ler-admin.js logs script). */
-const VERSAO_ADMIN = "2026-11-24";
+const VERSAO_ADMIN = "2026-12-03";
 function logA(tipo, txt){
   try{ const l = JSON.parse(localStorage.getItem("ff_admin_log") || "[]"); let t = Date.now(); if (l.length && l[l.length - 1][0] >= t) t = l[l.length - 1][0] + 1;
     l.push([t, tipo, String(txt == null ? "" : txt).slice(0, 900)]);
@@ -387,7 +388,7 @@ document.addEventListener("visibilitychange", () => { if (document.visibilitySta
 logA("abriu", innerWidth + "x" + innerHeight + (navigator.onLine ? "" : " SEM INTERNET"));
 /* 18/11: o Google às vezes falha por um instante (devolve página de erro em vez da resposta, e o navegador acusa "sem conexão").
    Leituras tentam de novo sozinhas até 3 vezes; ações que mudam algo (dar código, reembolsar...) NÃO repetem, para não fazer duas vezes. */
-const LEITURAS = ["admin_listar", "admin_resumo", "admin_reembolsos", "admin_feedback", "admin_logs", "admin_historico", "admin_erros"];
+const LEITURAS = ["admin_listar", "admin_resumo", "admin_reembolsos", "admin_feedback", "admin_logs", "admin_historico", "admin_erros", "admin_testes"];
 async function api(params){
   const url = API + "?" + new URLSearchParams(Object.assign({token: token || ""}, params)), vezes = LEITURAS.includes(params.acao) ? 3 : 1;
   let j;
@@ -446,16 +447,20 @@ $("pedir").onclick = async () => {
   catch(e){ $("lErro").textContent = "Sem conexão. Tente de novo."; }
   $("pedir").disabled = false;
 };
+$("lEmail").onkeydown = e => { if (e.key === "Enter") $("pedir").click(); };
 $("entrar").onclick = async () => {
-  $("lErro").textContent = "";
+  if ($("entrar").disabled) return;
+  $("lErro").textContent = ""; $("entrar").disabled = true; const t0 = $("entrar").textContent; $("entrar").textContent = "Entrando…";
   const lembrar = $("lLembrar").checked;
   try{ const j = await api({acao: "admin_entrar", codigo: $("lCodigo").value.trim(), lembrar: lembrar ? "1" : "0", rastro: await rastro()});
     if (j.ok){ token = j.token; try{ localStorage.setItem("ff_admin_email", $("lEmail").value.trim().toLowerCase()); localStorage.setItem("ff_admin_aparelho_ok", "1"); }catch(_){} (lembrar ? localStorage : sessionStorage).setItem("ff_admin", token); mostrar(); } else $("lErro").textContent = j.erro; }
   catch(e){ $("lErro").textContent = "Sem conexão. Tente de novo."; }
+  finally{ $("entrar").disabled = false; $("entrar").textContent = t0; }
 };
 $("lCodigo").onkeydown = e => { if (e.key === "Enter") $("entrar").click(); };
-$("sair").onclick = async () => { try{ await api({acao: "admin_sair"}); }catch(_){} esquecer(); try{ localStorage.removeItem("ff_admin_cache"); }catch(_){} mostrar(); };
-$("atualizar").onclick = () => carregar();
+$("sair").onclick = async () => { $("sair").disabled = true; try{ await api({acao: "admin_sair"}); }catch(_){} $("sair").disabled = false; esquecer(); try{ localStorage.removeItem("ff_admin_cache"); }catch(_){} mostrar(); };
+let carregandoAgora = false;
+$("atualizar").onclick = () => { if (!carregandoAgora) carregar(); };
 /* 13/11 (Gabriel): selo com o plano + a situação financeira. "cancelado" = cancelou a renovação E o prazo pago já acabou (está sem acesso);
    enquanto ainda tem dias pagos continua "ativo" com a etiqueta "renovação cancelada". */
 function seloSituacao(l, s){
@@ -480,12 +485,13 @@ function situacao(l){
 }
 const dataBR = t => t ? new Date(t).toLocaleDateString("pt-BR") : "";
 async function carregar(){
+  carregandoAgora = true; $("atualizar").disabled = true;
   $("carregando").hidden = false; if (dados.length) $("lista").classList.add("velha");
   /* 18/11: os 4 pedidos saem JUNTOS (antes o resumo, os reembolsos e os motivos só começavam depois da lista: ~8 s em fila). Com o script v32 a leitura não espera trava. */
   carregarReemb(); carregarFeedback().catch(() => {}); carregarResumo(); carregarErros(); carregarTestes();
   try{ const j = await api({acao: "admin_listar"}); if (!j.ok){ toast(j.erro || "Erro ao carregar"); return; } dados = j.licencas.filter(l => !ehTesteGratis(l)); /* 29/11: o teste grátis fica na aba própria */ try{ localStorage.setItem("ff_admin_cache", JSON.stringify(dados)); }catch(_){} desenhar(); }
   catch(e){ toast(dados.length ? "O Google não respondeu agora. Mostrando a última lista salva; toque em Atualizar." : "O Google não respondeu agora. Toque em Atualizar."); }
-  finally{ $("carregando").hidden = true; $("lista").classList.remove("velha"); }
+  finally{ carregandoAgora = false; $("atualizar").disabled = false; $("carregando").hidden = true; $("lista").classList.remove("velha"); }
 }
 /* (5.0) quem é quem. manual = criada no admin (pedido "painel") ou sem pedido de compra; pagante = ativa e veio de uma compra;
    assinante = pagante com prazo (mensal ou anual). Cortesia e teste nunca viram assinatura sozinhos. */
@@ -501,15 +507,16 @@ const proPago = l => /^(pro|upgrade)/.test(String(l.proTipo || "")) && !!l.proAt
 /* 16/11 (Gabriel): quem está com a COBRANÇA PAUSADA (plano mensal com validade mais de 40 dias à frente: tempo dado pelo admin,
    a Stripe só volta a cobrar depois) não entra na receita do mês. O valor aparece à parte, como "pausado". */
 const cobrancaPausada = l => { const tp = String(l.proTipo || ""), mensal = /^pro /.test(tp) && proPago(l) ? !/anual/.test(tp) : l.plano !== "anual";
-  return assinante(l) && mensal && Math.max(Number(l.validoAte) || 0, /^pro /.test(tp) ? Number(l.proAte) || 0 : 0) - Date.now() > 40 * DIA; };
+  return assinante(l) && !cancelouRenov(l) && mensal && Math.max(Number(l.validoAte) || 0, /^pro /.test(tp) ? Number(l.proAte) || 0 : 0) - Date.now() > 40 * DIA; };
 function receitaMensal(l, comPausada){
   if (!assinante(l)) return 0;
   if (!comPausada && cobrancaPausada(l)) return 0;
   const canc = String(l.cancelado || "").split(","), tp = String(l.proTipo || ""); let v = 0;
-  if (/^pro /.test(tp) && proPago(l)){ if (!canc.includes("pro")) v += /anual/.test(tp) ? 399 / 12 : 39.9; }
+  /* planos anuais são pagamento único na Stripe (não renovam sozinhos): só entram assinaturas mensais ativas */
+  if (/^pro /.test(tp)){ if (proPago(l) && !/anual/.test(tp) && !canc.includes("pro")) v += 39.9; }
   else {
-    if (!canc.includes("basico")) v += l.plano === "anual" ? 199 / 12 : 19.9;
-    if (/^upgrade/.test(tp) && proPago(l) && !canc.includes("upgrade")) v += /anual/.test(tp) ? 200 / 12 : 20;
+    if (l.plano !== "anual" && !canc.includes("basico")) v += 19.9;
+    if (/^upgrade/.test(tp) && proPago(l) && !/anual/.test(tp) && !canc.includes("upgrade")) v += 20;
   }
   return v;
 }
@@ -538,7 +545,7 @@ function desenhar(){
     teste: testando,
     pro: l => !!l.pro && situacao(l) === "ativo" && !gratis(l),
     basico: l => !l.pro && situacao(l) === "ativo",
-    vencendo: l => situacao(l) === "ativo" && !gratis(l) && l.validoAte && l.validoAte - Date.now() < 7 * DIA,
+    vencendo: l => situacao(l) === "ativo" && !gratis(l) && l.validoAte && l.validoAte - Date.now() < 7 * DIA && (l.plano === "anual" || cancelouRenov(l)),
     vencida: l => situacao(l) === "vencida" && !gratis(l),
     bloqueado: l => situacao(l) === "bloqueado",
     reembolsada: l => situacao(l) === "reembolsada" || situacao(l) === "contestada"
@@ -575,7 +582,7 @@ function desenhar(){
   const nomeMes = d => new Date(new Date().getFullYear(), new Date().getMonth() + d, 1).toLocaleDateString("pt-BR", {month: "long"});
   const prev = E("div", "din-grupo"); prev.append(E("h4", "", "Previsão do próximo mês"), linhaD("Renovações previstas", R$(mensal)));
   if (valPausado) prev.append(linhaD("Cobrança pausada (" + pausados.length + "), não entra", R$(valPausado), "fraco"));
-  prev.append(E("p", "", "Soma dos planos de quem está com a renovação ligada (anual dividido por 12). Previsão, não é dinheiro que já entrou."));
+  prev.append(E("p", "", "Soma dos planos mensais com a renovação ligada (planos anuais são pagamento único e não renovam sozinhos). Previsão, não é dinheiro que já entrou."));
   if (cx){
     const centavos = v => Math.round((Number(v) || 0) * 100), falta = (centavos(cx.caminho) + centavos(cx.naStripe)) / 100, tot = (centavos(cx.depositado) + centavos(falta)) / 100;
     const par = E("div", "din-par");
@@ -677,10 +684,11 @@ function desenhar(){
     info.append(datas, cod, aps);
     const cab = E("div", "cab"); cab.append(l1, l2, chips);
     const hl = document.createElement("div"); hl.className = "hist"; hl.hidden = true;
-    /* segurar 0,6 s = excluir; toque normal = menu */
-    let tSeg = null, segurou = false;
-    const soltar = () => { clearTimeout(tSeg); c.classList.remove("segurando"); };
-    c.addEventListener("pointerdown", () => { segurou = false; c.classList.add("segurando"); tSeg = setTimeout(() => { segurou = true; c.classList.remove("segurando"); if (navigator.vibrate) navigator.vibrate(30); menuLic(l, hl, true); }, 600); });
+    /* segurar 0,6 s = excluir; toque normal = menu (cancela se arrastar o dedo para rolar) */
+    let tSeg = null, segurou = false, px0 = 0, py0 = 0;
+    const soltar = () => { clearTimeout(tSeg); tSeg = null; c.classList.remove("segurando"); };
+    c.addEventListener("pointerdown", e => { segurou = false; px0 = e.clientX; py0 = e.clientY; c.classList.add("segurando"); tSeg = setTimeout(() => { segurou = true; c.classList.remove("segurando"); if (navigator.vibrate) navigator.vibrate(30); menuLic(l, hl, true); }, 600); });
+    c.addEventListener("pointermove", e => { if (tSeg && Math.hypot(e.clientX - px0, e.clientY - py0) > 10) soltar(); });
     ["pointerup", "pointerleave", "pointercancel"].forEach(ev => c.addEventListener(ev, soltar));
     c.addEventListener("contextmenu", e => e.preventDefault());
     c.addEventListener("click", e => { if (segurou){ segurou = false; return; } if (e.target.closest(".hist")) return; menuLic(l, hl, false); });
@@ -709,7 +717,15 @@ function menuLic(l, hl, excluir){
   const d = $("dlgAcoes"), s = situacao(l);
   const svg = k => '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">' + ICO[k] + '</svg>';
   const fechar = () => d.close();
-  const rodar = async (fn, ok) => { fechar(); try{ const j = await fn(); if (j && j.ok === false) toast(j.erro || "Não deu certo"); else { toast(typeof ok === "function" ? ok(j) : ok); await carregar(); } }catch(_){ toast("Sem conexão"); } };
+  const rodar = async (fn, ok) => { fechar(); $("carregando").hidden = false; try{ const j = await fn(); if (j && j.ok === false) toast(j.erro || "Não deu certo"); else { toast(typeof ok === "function" ? ok(j) : ok); await carregar(); } }catch(_){ toast("Sem conexão"); } finally { $("carregando").hidden = true; } };
+  const confirmarAcao = (tit, msg, rot, cls, fn, ok) => {
+    const cf = document.createElement("div"); cf.className = "ac-conf"; cf.innerHTML = "<b></b><p></p><div class=\"btns\"></div>";
+    cf.querySelector("b").textContent = tit; cf.querySelector("p").textContent = msg;
+    const nao = document.createElement("button"); nao.className = "btn"; nao.textContent = "Cancelar"; nao.onclick = fechar;
+    const sim = document.createElement("button"); sim.className = "btn " + (cls || "ouro"); sim.textContent = rot;
+    sim.onclick = () => rodar(fn, ok);
+    cf.querySelector(".btns").append(nao, sim); d.replaceChildren(topo, cf);
+  };
   const item = (ico, txt, sub, fn, cls) => { const b = document.createElement("button"); b.type = "button"; b.className = "ac-item " + (cls || ""); b.innerHTML = svg(ico) + "<span></span>"; b.querySelector("span").textContent = txt; if (sub){ const sm = document.createElement("small"); sm.textContent = sub; b.querySelector("span").append(document.createElement("br"), sm); } b.onclick = fn; return b; };
   const div = t => { const e = document.createElement("div"); e.className = "ac-div"; e.textContent = t; return e; };
   const topo = document.createElement("div"); topo.className = "ac-topo"; topo.innerHTML = "<b></b><small></small>";
@@ -736,24 +752,19 @@ function menuLic(l, hl, excluir){
   corpo.append(...[passos,
     div("Acesso"), grupo(
     s === "reembolsada" || s === "contestada" ? null : s === "bloqueado" ? item("ativ", "Desbloquear", "volta a funcionar na hora", () => rodar(() => api({acao: "admin_status", email: l.email, status: "ativo"}), "Desbloqueada"))
-      : item("bloq", "Bloquear", "o app para de funcionar", () => rodar(() => api({acao: "admin_status", email: l.email, status: "bloqueado"}), "Bloqueada"), "perigo"),
-    item("mais", "Dar mais 30 dias", (l.validoAte ? "vale até " + dataBR(Math.max(Date.now(), l.validoAte) + 30 * DIA) + " · " : "") + (cobraNaStripe ? "a cobrança na Stripe também é adiada" : "só na licença (não tem cobrança na Stripe para adiar)"), () => rodar(() => api({acao: "admin_validade", email: l.email, dias: 30}),
+      : item("bloq", "Bloquear", "o app para de funcionar", () => confirmarAcao("Bloquear esta licença?", (l.nome || l.email) + " perde o acesso ao app imediatamente até você desbloquear.", "Bloquear", "vermelho", () => api({acao: "admin_status", email: l.email, status: "bloqueado"}), "Bloqueada"), "perigo"),
+    item("mais", "Dar mais 30 dias", (l.validoAte ? "vale até " + dataBR(Math.max(Date.now(), l.validoAte) + 30 * DIA) + " · " : "") + (cobraNaStripe ? "a cobrança na Stripe também é adiada" : "só na licença (não tem cobrança na Stripe para adiar)"), () => confirmarAcao("Dar mais 30 dias?", (l.nome || l.email) + (cobraNaStripe ? " ganha 30 dias e a próxima cobrança na Stripe também será adiada em 30 dias." : " ganha 30 dias na licença."), "Dar +30 dias", "ouro", () => api({acao: "admin_validade", email: l.email, dias: 30}),
       j => j.stripe === "adiada" ? "+30 dias · próxima cobrança na Stripe adiada 30 dias" : j.stripe === "erro" ? "+30 dias na licença, MAS a Stripe não adiou a cobrança: " + (j.stripeErro || "erro") : j.stripe === "sem" ? "+30 dias (sem assinatura ativa na Stripe para adiar)" : "+30 dias na licença (a Stripe só é adiada com o script v25)")),
-    l.validoAte && cobraNaStripe ? item("mais", "Alinhar a cobrança da Stripe", "para quem ganhou dias antes: cobra só em " + dataBR(l.validoAte - 5 * DIA), () => rodar(() => api({acao: "admin_alinhar", email: l.email}),
+    l.validoAte && cobraNaStripe ? item("mais", "Alinhar a cobrança da Stripe", "para quem ganhou dias antes: cobra só em " + dataBR(l.validoAte - 5 * DIA), () => confirmarAcao("Alinhar cobrança na Stripe?", "A próxima cobrança na Stripe será ajustada para " + dataBR(l.validoAte - 5 * DIA) + ".", "Alinhar", "ouro", () => api({acao: "admin_alinhar", email: l.email}),
       j => j.n ? "Pronto: a Stripe só cobra em " + dataBR(j.ate) : j.ja ? "Já estava certo: a Stripe cobra nessa data ou depois" : "Não achei assinatura ativa na Stripe (ou o script ainda não é o v25)")) : "",
-    l.validoAte ? item("infi", "Tornar vitalícia", "nunca vence", () => rodar(() => api({acao: "admin_validade", email: l.email, dias: 0}), "Agora é vitalícia")) : "",
+    l.validoAte ? item("infi", "Tornar vitalícia", "nunca vence", () => confirmarAcao("Tornar esta licença vitalícia?", (l.nome || l.email) + " nunca mais vence. Use só se tiver certeza.", "Tornar vitalícia", "ouro", () => api({acao: "admin_validade", email: l.email, dias: 0}), "Agora é vitalícia")) : "",
     Number(l.trocas) ? item("cel", "Zerar trocas de aparelho", l.trocas + " de 3 trocas usadas em 30 dias · os aparelhos continuam ativos", () => rodar(() => api({acao: "admin_trocas", email: l.email}), "Trocas zeradas")) : "",
-    Number(l.aparelhos) ? item("cel", "Liberar aparelhos", l.aparelhos + " de 2 em uso", () => rodar(() => api({acao: "admin_liberar", email: l.email}), "Aparelhos liberados")) : ""),
+    Number(l.aparelhos) ? item("cel", "Liberar aparelhos", l.aparelhos + " de 2 em uso", () => confirmarAcao("Liberar aparelhos?", "Desvincula os aparelhos atuais para " + (l.nome || l.email) + " poder ativar em outro.", "Liberar", "ouro", () => api({acao: "admin_liberar", email: l.email}), "Aparelhos liberados")) : ""),
     semAcesso ? null : div("Pro"), semAcesso ? null : grupo(
-    item("pro", l.cortesia ? "Tirar o Pro cortesia" : "Dar Pro de cortesia", l.cortesia ? "volta ao plano que pagou" : "Pro de presente, sem cobrança", () => rodar(() => api({acao: "admin_pro", email: l.email, pro: l.cortesia ? "0" : "1"}), l.cortesia ? "Cortesia retirada" : "Pro de cortesia ligado"), l.cortesia ? "" : "ouro")),
+    item("pro", l.cortesia ? "Tirar o Pro cortesia" : "Dar Pro de cortesia", l.cortesia ? "volta ao plano que pagou" : "Pro de presente, sem cobrança", () => confirmarAcao(l.cortesia ? "Tirar o Pro cortesia?" : "Dar Pro de cortesia?", l.cortesia ? (l.nome || l.email) + " volta para o plano que pagou." : (l.nome || l.email) + " passa a usar o plano Pro de presente, sem cobrança.", l.cortesia ? "Tirar cortesia" : "Dar Pro", l.cortesia ? "vermelho" : "ouro", () => api({acao: "admin_pro", email: l.email, pro: l.cortesia ? "0" : "1"}), l.cortesia ? "Cortesia retirada" : "Pro de cortesia ligado"), l.cortesia ? "" : "ouro")),
     semAcesso ? null : div("Código"), semAcesso ? null : grupo(
     item("mail", "Reenviar o código por e-mail", "", () => rodar(() => api({acao: "admin_reenviar", email: l.email}), "E-mail reenviado")),
-    item("cod", "Gerar código novo", "o antigo para de funcionar", () => {
-      const cf = document.createElement("div"); cf.className = "ac-conf"; cf.innerHTML = "<b>Gerar um código novo?</b><p>O código atual para de funcionar e a pessoa recebe o novo por e-mail.</p><div class=\"btns\"></div>";
-      const nao = document.createElement("button"); nao.className = "btn"; nao.textContent = "Cancelar"; nao.onclick = fechar;
-      const sim = document.createElement("button"); sim.className = "btn ouro"; sim.textContent = "Gerar e enviar";
-      sim.onclick = async () => { fechar(); try{ const j = await api({acao: "admin_novo_codigo", email: l.email, enviar: "1"}); if (j.ok){ toast("Novo código: " + j.codigo + " (enviado)"); await carregar(); } else toast(j.erro); }catch(_){ toast("Sem conexão"); } };
-      cf.querySelector(".btns").append(nao, sim); d.replaceChildren(topo, cf); })),
+    item("cod", "Gerar código novo", "o antigo para de funcionar", () => confirmarAcao("Gerar um código novo?", "O código atual para de funcionar e a pessoa recebe o novo por e-mail.", "Gerar e enviar", "ouro", () => api({acao: "admin_novo_codigo", email: l.email, enviar: "1"}), j => "Novo código: " + j.codigo + " (enviado)"))),
     Object.assign(document.createElement("div"), {className: "ac-sep"}),
     item("lixo", "Excluir licença", "dá para recuperar na aba Excluidas", confirmarExcluir, "perigo")].filter(Boolean));
   d.replaceChildren(topo, corpo);
@@ -908,10 +919,11 @@ function abrirReemb(){
         const bs = E("div", "btns"), rec = E("button", "btn", "Recusar"), dev = E("button", "btn ouro", "Devolver " + (x.valor ? R$(x.valor) : ""));
         dev.title = "Devolve o dinheiro pela Stripe e cancela a assinatura desse produto (não cobra de novo)";
         const agir = async (acao, ok, b) => {
-          if (!b.dataset.ok){ b.dataset.ok = "1"; const t0 = b.textContent; b.textContent = "Toque de novo para confirmar"; setTimeout(() => { delete b.dataset.ok; b.textContent = t0; }, 4000); return; }
+          if (!b.dataset.ok){ b.dataset.ok = "1"; b.dataset.t0 = b.textContent; b.textContent = "Toque de novo para confirmar"; b._t = setTimeout(() => { delete b.dataset.ok; b.textContent = b.dataset.t0; }, 4000); return; }
+          clearTimeout(b._t); delete b.dataset.ok; b.textContent = "Processando…";
           rec.disabled = dev.disabled = true;
-          try{ const j = await api({acao, linha: x.linha}); if (j.ok){ toast(j.aviso || ok); await carregarReemb(); abrirReemb(); carregar(); } else { toast(j.erro || "Não deu certo"); rec.disabled = dev.disabled = false; } }
-          catch(_){ toast("Sem conexão"); rec.disabled = dev.disabled = false; }
+          try{ const j = await api({acao, linha: x.linha}); if (j.ok){ toast(j.aviso || ok); await carregarReemb(); abrirReemb(); carregar(); } else { toast(j.erro || "Não deu certo"); b.textContent = b.dataset.t0; rec.disabled = dev.disabled = false; } }
+          catch(_){ toast("Sem conexão"); b.textContent = b.dataset.t0; rec.disabled = dev.disabled = false; }
         };
         rec.onclick = () => agir("admin_recusar_reemb", "Pedido recusado", rec);
         dev.onclick = () => agir("admin_reembolsar", "Dinheiro devolvido pela Stripe", dev);
@@ -931,8 +943,8 @@ function abrirReemb(){
         it.append(E("b", "", e.texto.split(" | ")[0]), E("small", "", e.n + (e.n === 1 ? " vez" : " vezes") + " · " + e.quem.length + (e.quem.length === 1 ? " pessoa" : " pessoas") + (e.versoes.length ? " · versão " + e.versoes.join(", ") : "") + " · último " + new Date(e.ultimo).toLocaleString("pt-BR", {day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit"})),
           E("small", "", e.quem.map(nomeDe).join(", ")));
         /* v39 (Gabriel 23/11): erro resolvido some daqui; só volta se acontecer de novo depois */
-        if (e.chave){ const bt = E("button", "btn small", "Resolvido"); bt.style.cssText = "margin-top:8px";
-          bt.onclick = async () => { bt.disabled = true; bt.textContent = "Marcando…"; try{ const j = await api({acao: "admin_erro_resolver", chave: e.chave}); if (j && j.ok){ erros = erros.filter(x => x !== e); it.remove(); avisoErros(); return; } }catch(_){} bt.disabled = false; bt.textContent = "Não deu. Tentar de novo"; };
+        if (e.chave){ const bt = E("button", "btn pq", "Resolvido"); bt.style.cssText = "margin-top:8px";
+          bt.onclick = async () => { bt.disabled = true; bt.textContent = "Marcando…"; try{ const j = await api({acao: "admin_erro_resolver", chave: e.chave}); if (j && j.ok){ erros = erros.filter(x => x !== e); avisoErros(); abrirReemb(); return; } }catch(_){} bt.disabled = false; bt.textContent = "Não deu. Tentar de novo"; };
           it.appendChild(bt); }
         corpo.appendChild(it); });
     });
@@ -973,7 +985,7 @@ function abrirTestes(){
   const R$ = v => "R$ " + Number(v || 0).toLocaleString("pt-BR", {minimumFractionDigits: 2, maximumFractionDigits: 2});
   const cab = E("div", "dlg-cab"); cab.innerHTML = '<h2>Teste grátis</h2><button class="fechar" aria-label="Fechar">×</button>'; cab.querySelector("button").onclick = () => d.close();
   const corpo = E("div"); corpo.style.cssText = "max-height:68vh;overflow:auto";
-  if (!testesTG){ corpo.appendChild(E("p", "nota", testesErro || "Carregando…")); d.replaceChildren(cab, corpo); if (!d.open) d.showModal(); return; }
+  if (!testesTG){ corpo.appendChild(E("p", "nota", testesErro || "Carregando…")); d.replaceChildren(cab, corpo); d.onclick = e => { if (e.target === d) d.close(); }; if (!d.open) d.showModal(); return; }
   const T = testesTG.testes || [], B = testesTG.barrados || [];
   const grupo = {testando: T.filter(x => x.situacao === "testando"), assinou: T.filter(x => x.situacao === "assinou"), acabou: T.filter(x => x.situacao === "acabou" || x.situacao === "bloqueado")};
   const fim = grupo.assinou.length + grupo.acabou.length, taxa = fim ? Math.round(100 * grupo.assinou.length / fim) : null;
@@ -1011,21 +1023,24 @@ function abrirTestes(){
       corpo.appendChild(it);
     });
   }
-  d.replaceChildren(cab, corpo); if (!d.open) d.showModal();
+  d.replaceChildren(cab, corpo);
+  d.onclick = e => { if (e.target === d) d.close(); };
+  if (!d.open) d.showModal();
 }
 $("abrirTeste").onclick = () => { abrirTestes(); carregarTestes(); };
 $("abrirReemb").onclick = () => { abrirReemb(); carregarReemb().then(() => { if ($("dlgReemb").open) abrirReemb(); }); carregarFeedback().then(() => { if ($("dlgReemb").open && abaMov === "motivos") abrirReemb(); }).catch(() => {}); };
 $("busca").oninput = desenhar;
 $("abrirNova").onclick = () => { $("dlgNova").showModal(); $("nNome").focus(); };
+$("dlgNova").onclick = e => { if (e.target === $("dlgNova")) $("dlgNova").close(); };
 $("fecharNova").onclick = () => $("dlgNova").close();
 $("criar").onclick = async () => {
   const email = $("nEmail").value.trim().toLowerCase();
   if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)){ toast("Digite um e-mail válido"); return; }
-  $("criar").disabled = true;
+  $("criar").disabled = true; $("criar").textContent = "Criando…";
   try{ const j = await api({acao: "admin_criar", email, nome: $("nNome").value.trim(), dias: $("nPlano").value, enviar: $("nEnviar").checked ? "1" : "0"});
     if (j.ok){ toast("Licença criada: " + j.codigo); $("nEmail").value = ""; $("nNome").value = ""; $("dlgNova").close(); await carregar(); } else toast(j.erro); }
   catch(e){ toast("Sem conexão"); }
-  $("criar").disabled = false;
+  $("criar").disabled = false; $("criar").textContent = "Criar";
 };
 mostrar();
 </script>
