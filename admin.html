@@ -508,12 +508,25 @@ const proPago = l => /^(pro|upgrade)/.test(String(l.proTipo || "")) && !!l.proAt
    a Stripe só volta a cobrar depois) não entra na receita do mês. O valor aparece à parte, como "pausado". */
 const cobrancaPausada = l => { const tp = String(l.proTipo || ""), mensal = /^pro /.test(tp) && proPago(l) ? !/anual/.test(tp) : l.plano !== "anual";
   return assinante(l) && !cancelouRenov(l) && mensal && Math.max(Number(l.validoAte) || 0, /^pro /.test(tp) ? Number(l.proAte) || 0 : 0) - Date.now() > 40 * DIA; };
-function receitaMensal(l, comPausada){
+/* 07/12 (Gabriel): CUPONS DE TESTADOR. Na Stripe todos usam o cupom 15OFFPRO (id xeB8mjCd): 15% no Pro mensal só nas
+   3 PRIMEIRAS mensalidades (duração "repeating", 3 meses contados da assinatura). A Stripe arredonda o desconto para o
+   centavo mais perto: R$ 39,90 - R$ 5,99 = R$ 33,91. Cupom novo que dê desconto na mensalidade: acrescentar aqui [%, meses]. */
+const CUPOM_MENSAL = {FORJA15: [15, 3], ANTARES15: [15, 3], NORATOY15: [15, 3], WILLIAN15: [15, 3], HBFIGURES15: [15, 3]};
+/* % de desconto da PRÓXIMA mensalidade. A Stripe cobra 5 dias antes do validoAte e sempre no mesmo dia do mês da assinatura;
+   o cupom vale para as cobranças antes de (assinatura + N meses). Folga de 15 dias para não errar por diferença de horas. */
+function descontoMensal(l){
+  const c = CUPOM_MENSAL[String(l.cupom || "").trim().toUpperCase()]; if (!c || !Number(l.data)) return 0;
+  const fim = new Date(Number(l.data)); fim.setMonth(fim.getMonth() + c[1]);
+  const prox = Math.max(Number(l.validoAte) || 0, Number(l.proAte) || 0) - 5 * DIA;
+  return prox < fim.getTime() - 15 * DIA ? c[0] : 0;
+}
+const comCupom = (valor, pct) => pct ? (Math.round(valor * 100) - Math.round(valor * pct)) / 100 : valor; /* em centavos, como a Stripe */
+function receitaMensal(l, comPausada, semCupom){
   if (!assinante(l)) return 0;
   if (!comPausada && cobrancaPausada(l)) return 0;
   const canc = String(l.cancelado || "").split(","), tp = String(l.proTipo || ""); let v = 0;
   /* planos anuais são pagamento único na Stripe (não renovam sozinhos): só entram assinaturas mensais ativas */
-  if (/^pro /.test(tp)){ if (proPago(l) && !/anual/.test(tp) && !canc.includes("pro")) v += 39.9; }
+  if (/^pro /.test(tp)){ if (proPago(l) && !/anual/.test(tp) && !canc.includes("pro")) v += semCupom ? 39.9 : comCupom(39.9, descontoMensal(l)); }
   else {
     if (l.plano !== "anual" && !canc.includes("basico")) v += 19.9;
     if (/^upgrade/.test(tp) && proPago(l) && !/anual/.test(tp) && !canc.includes("upgrade")) v += 20;
@@ -559,6 +572,8 @@ function desenhar(){
   const ass = dados.filter(assinante), nPro = ass.filter(l => l.pro && l.proTipo !== "teste").length, nAnual = ass.filter(l => l.plano === "anual").length;
   const mensal = dados.reduce((t, l) => t + receitaMensal(l), 0);
   const pausados = dados.filter(cobrancaPausada), valPausado = pausados.reduce((t, l) => t + receitaMensal(l, true), 0);
+  const comDesc = dados.filter(l => receitaMensal(l) > 0 && receitaMensal(l) < receitaMensal(l, false, true));
+  const valCupom = comDesc.reduce((t, l) => t + receitaMensal(l, false, true) - receitaMensal(l), 0);
   const R$ = v => "R$ " + Number(v || 0).toLocaleString("pt-BR", {minimumFractionDigits: 2, maximumFractionDigits: 2});
   const E = (tag, cls, txt) => { const e = document.createElement(tag); if (cls) e.className = cls; if (txt != null) e.textContent = txt; return e; };
   const alternar = id => { filtro = filtro === id ? "todas" : id; desenhar(); };
@@ -581,8 +596,9 @@ function desenhar(){
   const dataCurta = t => new Date(t).toLocaleDateString("pt-BR", {day: "2-digit", month: "2-digit", timeZone: "UTC"});
   const nomeMes = d => new Date(new Date().getFullYear(), new Date().getMonth() + d, 1).toLocaleDateString("pt-BR", {month: "long"});
   const prev = E("div", "din-grupo"); prev.append(E("h4", "", "Previsão do próximo mês"), linhaD("Renovações previstas", R$(mensal)));
+  if (valCupom > 0.004) prev.append(linhaD("Cupom de testador (" + comDesc.length + ")", "−" + R$(valCupom), "fraco"));
   if (valPausado) prev.append(linhaD("Cobrança pausada (" + pausados.length + "), não entra", R$(valPausado), "fraco"));
-  prev.append(E("p", "", "Soma dos planos mensais com a renovação ligada (planos anuais são pagamento único e não renovam sozinhos). Previsão, não é dinheiro que já entrou."));
+  prev.append(E("p", "", "Soma dos planos mensais com a renovação ligada (planos anuais são pagamento único e não renovam sozinhos). Previsão, não é dinheiro que já entrou." + (valCupom > 0.004 ? " O cupom (15% nas 3 primeiras mensalidades) já está descontado da soma." : "")));
   if (cx){
     const centavos = v => Math.round((Number(v) || 0) * 100), falta = (centavos(cx.caminho) + centavos(cx.naStripe)) / 100, tot = (centavos(cx.depositado) + centavos(falta)) / 100;
     const par = E("div", "din-par");
