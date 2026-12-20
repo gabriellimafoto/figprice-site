@@ -112,14 +112,10 @@ html{touch-action:manipulation}
 @keyframes corre{to{transform:translateX(-50%)}}
 
 /* problema */
-.dores{display:grid;grid-template-columns:repeat(2,1fr);gap:22px;margin-top:40px}
 .dor{background:var(--painel);border:1px solid var(--linha);border-radius:22px;padding:30px}
-.dor:nth-child(1){background:var(--papel);color:var(--tinta);border:0}
 .dor:nth-child(5){grid-column:1/-1;display:grid;grid-template-columns:1fr 1.15fr;grid-template-areas:". c" "t c" "p c" "m c" ". c";grid-template-rows:1fr auto auto auto 1fr;column-gap:48px;align-items:start}
 .dor:nth-child(5)>.compara{max-width:460px;width:100%;justify-self:end}
 .dor:nth-child(5)>h3{grid-area:t}.dor:nth-child(5)>p:not(.dor-marca){grid-area:p}.dor:nth-child(5)>.compara{grid-area:c;margin-top:0}.dor:nth-child(5)>.dor-marca{grid-area:m}
-.dor:nth-child(1) .lista-itens{margin-top:18px}
-.dor:nth-child(1) p{color:#5d5044}
 .dor h3{margin-bottom:10px;font-size:1.55rem}
 .dor p{font-size:1.05rem}
 .chat{display:flex;flex-direction:column;gap:8px;margin:14px 0 10px;padding:14px;border-radius:16px;background:#0f1a17}
@@ -153,125 +149,62 @@ html{touch-action:manipulation}
 .esq li.fora{background:transparent;border:2px dashed #e2584a;color:#f0a49a;text-decoration:line-through;text-decoration-color:rgba(240,164,154,.6)}
 .esq li.fora b{color:#e2584a;text-decoration:none}
 .esq li b{margin-left:auto}
-@media (max-width:760px){.dores{grid-template-columns:1fr}}
+.esq li b,.parc li b{flex:none;white-space:nowrap;padding-left:10px}
+.carro-dores{--cw:min(80vw,340px)}
+.carro-dores .dor{display:flex;flex-direction:column}
+.carro-dores .dor .dor-marca{margin-top:auto}
+.carro-dores .dor .chat,.carro-dores .dor .esq,.carro-dores .dor .parc{margin-bottom:18px}
+@media (min-width:761px){
+  .carro-dores .carro-pista{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:22px;margin:0;padding:0;overflow:visible}
+  .carro-dores .carro-item{transform:none!important;opacity:1!important}
+}
+@media (max-width:760px){.carro-dores .dor{padding:24px}}
 
 /* passos */
 .grito{font-family:"Bricolage Grotesque",system-ui,sans-serif;font-weight:800;font-size:clamp(2.6rem,7vw,5rem);letter-spacing:-.04em;line-height:1;color:var(--latao);margin-top:18px}
-.passos{display:grid;grid-template-columns:repeat(3,1fr);gap:28px;margin-top:60px;counter-reset:p}
-.passo{position:relative}
-.passo .shot{border-radius:26px;overflow:hidden;border:2px solid var(--linha);aspect-ratio:9/13;background:#161c1e}
-.passo .shot{position:relative}
-/* telinhas animadas dos passos */
-.mk{position:absolute;inset:0;background:#161c1e;color:#e9efec;font:500 13px/1.3 system-ui,-apple-system,"Segoe UI",sans-serif;padding:12px;display:flex;flex-direction:column;gap:9px;overflow:hidden;text-align:left}
-.mk b{font-weight:700}
-.mk-topo{display:flex;align-items:center;gap:10px;background:#1f2729;border:1px solid #2c3638;border-radius:14px;padding:8px 12px}
-.mk-topo svg{width:26px;height:26px;fill:var(--latao);flex:none}
-.mk-topo b{display:block;font-size:13.5px}.mk-topo small{color:#93a19e;font-size:11px}
-.mk-g{background:#1f2729;border:1px solid #2c3638;border-radius:12px;padding:9px 10px}
-.mk-g>b{display:block;font-size:12px;margin-bottom:7px}
-.mk-lin{display:flex;align-items:center;justify-content:space-between}.mk-lin>b{margin:0}
-.mk-seg{display:flex;gap:4px}
-.mk-seg span{flex:1;min-width:0;text-align:center;padding:6px 2px;border-radius:9px;border:1.5px solid transparent;color:#c9d3d0;font-size:11.5px;transition:background .25s,border-color .25s,color .25s;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.mk-seg span.on{border-color:var(--patina);background:rgba(108,192,178,.16);color:#fff}
-.mk-sw{position:relative;width:36px;height:21px;border-radius:99px;background:#3a4547;transition:background .25s;flex:none}
-.mk-sw::after{content:"";position:absolute;top:3px;left:3px;width:15px;height:15px;border-radius:50%;background:#fff;transition:transform .25s}
-.mk-sw.on{background:var(--patina)}.mk-sw.on::after{transform:translateX(15px)}
-.mk-valor{margin-top:auto;background:var(--papel);color:var(--tinta);border-radius:14px;padding:10px 14px}
-.mk-valor small,.mk-rec small{display:block;font-size:10px;letter-spacing:.08em;color:#7a6a58;font-weight:700}
-.mk-valor b,.mk-rec-topo b{font-family:"Bricolage Grotesque",system-ui,sans-serif;font-size:26px;font-weight:800;letter-spacing:-.02em}
-.mk-valor.pula b{animation:mkPula .35s}
-@keyframes mkPula{50%{transform:scale(1.08)}}
-.mk-valor b{display:inline-block;transform-origin:left center}
-.mk-dedo{position:absolute;left:0;top:0;width:34px;height:34px;margin:-17px 0 0 -17px;border-radius:50%;background:rgba(255,255,255,.5);border:2px solid rgba(255,255,255,.9);box-shadow:0 4px 14px rgba(0,0,0,.4);transform:translate(70%,120%);transition:transform .55s cubic-bezier(.45,0,.2,1),opacity .3s;pointer-events:none;opacity:0;z-index:5}
-.mk-dedo::after{content:"";position:absolute;inset:-2px;border-radius:50%;border:2px solid #fff;opacity:0}
-.mk-dedo.tap{width:30px;height:30px;margin:-15px 0 0 -15px}
-.mk-dedo.tap::after{animation:mkOnda .5s ease-out}
-@keyframes mkOnda{from{opacity:.9;transform:scale(1)}to{opacity:0;transform:scale(2.4)}}
-.mk-rec{position:absolute;left:12px;right:12px;bottom:12px;background:var(--papel);color:var(--tinta);border-radius:16px;padding:12px 14px;box-shadow:0 -10px 30px rgba(0,0,0,.45)}
-.mk-rec-topo{display:flex;align-items:center;justify-content:space-between}
-.mk-ver{font-size:11.5px;font-weight:700;border:1.5px solid #c9b58f;border-radius:99px;padding:5px 10px;transition:background .25s}
-.mk-rec.aberto .mk-ver{background:#e6d9c1}
-.mk-rec ul{list-style:none;margin:0;padding:0;max-height:0;overflow:hidden;transition:max-height .5s ease}
-.mk-rec.aberto ul{max-height:260px}
-.mk-rec li{display:flex;justify-content:space-between;font-size:12.5px;padding:6px 0;border-top:1px dashed #c9b58f;opacity:0;transform:translateX(-10px);transition:opacity .3s,transform .3s}
-.mk-rec li.on{opacity:1;transform:none}
-.mk-rec li:first-child{margin-top:8px}
-.mk-rec .mk-tot{border-top:2px solid var(--tinta);font-weight:800;font-size:13.5px}
-.mk3{padding:0}
-.mk-tela{position:absolute;inset:0;padding:12px;display:flex;flex-direction:column;gap:9px;transition:transform .55s cubic-bezier(.6,0,.2,1)}
-.mk-zap{transform:translateX(100%);background:#0b141a;padding:0;gap:0}
-.mk3.zap .mk-app{transform:translateX(-30%)}.mk3.zap .mk-zap{transform:none}
-.mk-msg{flex:1;background:#1f2729;border:1px solid #2c3638;border-radius:12px;padding:10px 12px;font-size:12px;color:#d7dfdc;overflow:hidden}
-.passo .mk p{margin:0;color:inherit;font-size:12px}
-.passo .mk-msg p{margin:0 0 7px}
-.mk-copiar{display:block;text-align:center;background:var(--latao);color:var(--tinta);font-weight:800;border-radius:12px;padding:11px;transition:background .25s}
-.mk-copiar.ok{background:var(--patina)}
-.mk-zap-topo{display:flex;align-items:center;gap:10px;background:#202c33;padding:10px 12px}
-.mk-zap-topo i{width:30px;height:30px;border-radius:50%;background:#6a7175}
-.mk-zap-topo b{display:block;font-size:13px}.mk-zap-topo small{color:#8696a0;font-size:11px}
-.mk-zap-chat{flex:1;display:flex;flex-direction:column;justify-content:flex-end;gap:7px;padding:10px}
-.mk-bal{margin:0;max-width:84%;padding:7px 10px;border-radius:10px;font-size:12px;line-height:1.35}
-.mk-bal.ele{background:#202c33;align-self:flex-start;border-top-left-radius:2px}
-.mk-bal.eu{background:#005c4b;align-self:flex-end;border-top-right-radius:2px}
-.mk-bal em{font-style:normal;float:right;margin:4px 0 0 10px;font-size:11px;color:#8696a0;transition:color .3s}
-.mk-bal em.lido{color:#53bdeb}
-.mk-env,.mk-resp{opacity:0;transform:translateY(12px);transition:opacity .35s,transform .35s}
-.mk-env.on,.mk-resp.on{opacity:1;transform:none}
-@media (max-width:380px){.mk{font-size:12px}.mk-seg span{font-size:10.5px}.mk-valor b,.mk-rec-topo b{font-size:22px}}
-.passo h3{display:flex;align-items:baseline;gap:12px;font-size:1.6rem}
-.passo h3::before{counter-increment:p;content:counter(p);font-size:2.6rem;color:var(--latao);font-weight:800;line-height:.8}
-.passo p{color:var(--suave);margin:8px 0 18px;font-size:1.1rem}
-@media (max-width:860px){.passos{grid-template-columns:1fr;max-width:420px;margin-inline:auto}}
 
-/* recursos */
-.recursos{display:grid;grid-template-columns:repeat(3,1fr);gap:22px;margin-top:60px}
-.rec{background:var(--painel);border:1px solid var(--linha);border-radius:26px;padding:30px;overflow:hidden;position:relative}
-.rec h3{font-size:1.6rem}
-.rec p{color:var(--suave);margin-top:10px;max-width:42ch;font-size:1.08rem}
-.r1,.r2,.r3{display:flex;flex-direction:column;padding:28px 28px 0}
-.r1>p,.r2>p,.r3>p{margin-bottom:22px}
-.r1 .mini,.r2 .mini,.r3 .mini{margin:auto auto 0;width:100%;max-width:210px;height:220px;border-radius:16px 16px 0 0;overflow:hidden;border:2px solid var(--linha);border-bottom:0}
-.rec .mini img{display:block;width:100%}
-.rec .mini{position:relative;background:#161c1e}
-.rmk{padding:12px 12px 10px;gap:8px;font-size:11.5px}
-.ra-topo b{display:block;font-size:13px}.ra-topo small,.rb-cab small{color:#93a19e;font-size:10.5px}
-.ra-et{display:flex;flex-wrap:wrap;gap:4px}
-.ra-et span{padding:4px 7px;border-radius:99px;border:1.5px solid #2c3638;background:#1f2729;color:#93a19e;font-size:10px;font-weight:700;transition:background .3s,border-color .3s,color .3s}
-.ra-et span.feito{color:#c9d3d0;border-color:#2c3638}.ra-et span.feito::before{content:"✓ ";color:var(--patina)}
-.ra-et span.on{border-color:var(--patina);background:rgba(108,192,178,.18);color:#fff}
-.ra-pg{background:#1f2729;border:1px solid #2c3638;border-radius:10px;padding:8px 9px}
-.ra-pg-l{display:flex;align-items:baseline;gap:5px}.ra-pg-l span{color:#93a19e;font-size:10px}.ra-pg-l b{font-size:14px}.ra-pg-l small{color:#93a19e;font-size:10px}
-.ra-barra{height:7px;border-radius:9px;background:#2c3638;margin-top:6px;overflow:hidden}
-.ra-barra i{display:block;height:100%;width:40%;border-radius:9px;background:linear-gradient(90deg,var(--latao),#f3d27a);transition:width .7s cubic-bezier(.22,.9,.24,1)}
-.ra-lista p{display:flex;justify-content:space-between;margin:0;padding:3px 2px;border-top:1px dashed #2c3638;font-size:10.5px;color:#c9d3d0;animation:raEntra .4s both}
-@keyframes raEntra{from{opacity:0;transform:translateX(-8px)}}
-.ra-ok{position:absolute;left:50%;bottom:12px;transform:translate(-50%,20px);opacity:0;padding:6px 12px;border-radius:99px;background:var(--patina);color:#11201e;font-weight:800;font-size:11.5px;white-space:nowrap;transition:opacity .35s,transform .35s cubic-bezier(.3,1.5,.5,1)}
-.ra-ok.on{opacity:1;transform:translate(-50%,0)}
-.rb-cab b{display:block;font-size:13px}
-.rb-l{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:0;padding:7px 8px;border-radius:10px;background:#1f2729;border:1px solid #2c3638;opacity:0;transform:translateY(8px);transition:opacity .4s,transform .4s}
-.rB.vis .rb-l{opacity:1;transform:none}
-.rB.vis .rb-l:nth-of-type(2){transition-delay:.15s}.rB.vis .rb-l:nth-of-type(3){transition-delay:.3s}.rB.vis .rb-l:nth-of-type(4){transition-delay:.45s}.rB.vis .rb-l:nth-of-type(5){transition-delay:.6s}
-.rb-l span{display:flex;flex-direction:column;min-width:0}.rb-l b{font-size:11.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.rb-l small{color:#93a19e;font-size:9.5px}
-.rb-l em{font-style:normal;font-weight:800;font-size:10.5px;color:var(--latao);white-space:nowrap}
-.rb-at{border-color:#e2584a}.rb-at small{color:#f0a49a}.rb-at em{color:#f0a49a}
-.rB.vis .rb-at{animation:rbPulsa 1.6s ease-in-out 1s infinite}
-@keyframes rbPulsa{50%{box-shadow:0 0 0 3px rgba(226,88,74,.25)}}
-.rb-pg em{color:var(--patina)}
-.rc-r{color:#93a19e;font-size:9.5px;font-weight:800;letter-spacing:.06em}
-.rc-v{font-family:"Bricolage Grotesque",system-ui,sans-serif;font-size:24px;font-weight:800;color:var(--latao);line-height:1}
-.rec .rmk p{margin:0;max-width:none;font-size:10.5px}
-.rmk>*{flex:none}
-.rc-graf{display:flex;align-items:flex-end;gap:6px;height:56px;padding:0 2px;border-bottom:1px solid #2c3638}
-.rc-graf i{flex:1;height:0;border-radius:4px 4px 0 0;background:#3a4a4c;transition:height .8s cubic-bezier(.22,.9,.24,1)}
-.rc-graf i.hj{background:var(--latao)}
-.rC.vis .rc-graf i{height:var(--h)}
-.rC.vis .rc-graf i:nth-child(2){transition-delay:.08s}.rC.vis .rc-graf i:nth-child(3){transition-delay:.16s}.rC.vis .rc-graf i:nth-child(4){transition-delay:.24s}.rC.vis .rc-graf i:nth-child(5){transition-delay:.32s}.rC.vis .rc-graf i:nth-child(6){transition-delay:.4s}
-.rc-3{display:grid;grid-template-columns:repeat(3,1fr);gap:4px}
-.rc-3 span{background:#1f2729;border-radius:8px;padding:5px 4px;text-align:center}.rc-3 small{display:block;color:#93a19e;font-size:9px}.rc-3 b{font-size:11px}.rc-3 .ok b{color:var(--latao)}
-.rc-dica{margin:0;font-size:10.5px;color:#c9d3d0;opacity:0;transition:opacity .5s .9s}.rC.vis .rc-dica{opacity:1}
-@media (prefers-reduced-motion: reduce){.rb-l,.rc-graf i,.rc-dica,.ra-barra i{transition:none}}
-@media (max-width:760px){.recursos{grid-template-columns:1fr}.r1 .mini,.r2 .mini,.r3 .mini{height:200px}}
-.rec .mini img{width:100%}
+/* carrossel: arrasta para o lado; o cartão do meio fica em destaque e os do lado diminuem e apagam */
+.carro{position:relative;margin-top:40px;--cw:min(80vw,320px)}
+.carro-pista{position:relative;display:flex;gap:16px;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;margin-inline:calc(50% - 50vw);padding:14px calc(50vw - var(--cw) / 2) 22px;scrollbar-width:none;overscroll-behavior-x:contain;-webkit-overflow-scrolling:touch}
+.carro-pista::-webkit-scrollbar{display:none}
+.carro-pista:focus-visible{outline:none}
+.carro-item{flex:0 0 var(--cw);min-width:0;scroll-snap-align:center;scroll-snap-stop:always;transform-origin:50% 55%;transition:border-color .45s,box-shadow .45s}
+.carro.dica .carro-item{animation:carroDica 1.2s cubic-bezier(.45,0,.25,1)}
+@keyframes carroDica{35%{translate:-54px 0}70%{translate:8px 0}}
+.carro-ctrl{display:flex;align-items:center;justify-content:center;gap:18px;margin-top:6px}
+.carro.parado .carro-ctrl{display:none}
+.carro-pontos{display:flex;gap:7px;align-items:center}
+.carro-pontos button{width:8px;height:8px;padding:0;border:0;border-radius:999px;background:var(--linha);cursor:pointer;transition:width .4s cubic-bezier(.22,1,.36,1),background .4s}
+.carro-pontos button.on{width:28px;background:var(--latao)}
+.carro-seta{display:grid;place-items:center;width:46px;height:46px;padding:0;border-radius:50%;border:1.5px solid var(--linha);background:var(--painel);color:var(--texto);cursor:pointer;transition:border-color .2s,color .2s,opacity .2s,transform .15s}
+.carro-seta:hover:not(:disabled){border-color:var(--latao);color:var(--latao)}
+.carro-seta:active:not(:disabled){transform:scale(.92)}
+.carro-seta:disabled{opacity:.3;cursor:default}
+.carro-seta svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+@media (max-width:760px){.carro{--cw:min(76vw,320px);margin-top:28px}.carro-pista{gap:12px}.carro-seta{display:none}}
+@media (prefers-reduced-motion:reduce){.carro.dica .carro-item{animation:none}.carro-pista{scroll-behavior:auto}}
+
+/* recursos: cartão com a tela real do app, que rola devagar quando o cartão está no meio */
+#recursos .grito{margin-top:10px}
+#recursos{--rec-tela:1.06}
+.rec{position:relative;display:flex;flex-direction:column;background:var(--painel);border:1px solid var(--linha);border-radius:24px;overflow:hidden}
+.rec.ativo{border-color:var(--latao-escuro);box-shadow:0 0 0 1px rgba(226,181,74,.18),0 26px 60px -22px rgba(226,181,74,.38)}
+.rec-tela{position:relative;aspect-ratio:1/1.06;overflow:hidden;background:#1a120d;border-bottom:1px solid var(--linha)}
+.rec-tela img{width:100%;height:auto;transform:translateY(var(--de,0%));transition:transform 1.2s cubic-bezier(.22,1,.36,1)}
+.rec.ativo .rec-tela img{animation:recRola 7s 1s ease-in-out infinite alternate both}
+@keyframes recRola{from{transform:translateY(var(--de,0%))}to{transform:translateY(var(--ate,0%))}}
+.rec-tela::after{content:"";position:absolute;inset:auto 0 0;height:34%;background:linear-gradient(rgba(36,25,18,0),var(--painel));pointer-events:none}
+.rec-txt{padding:16px 20px 20px}
+.rec-txt h3{font-size:1.28rem;line-height:1.15}
+.rec-txt p{color:var(--suave);font-size:.98rem;line-height:1.42;margin-top:6px}
+.rec-txt{position:relative}
+.rec .rc-pro{top:-13px;right:16px;z-index:2;box-shadow:0 4px 14px rgba(0,0,0,.45)}
+@media (prefers-reduced-motion:reduce){.rec.ativo .rec-tela img{animation:none}}
+.rc-pro{position:absolute;top:22px;right:20px;padding:3px 10px;border-radius:999px;background:var(--latao);color:var(--tinta);font-weight:800;font-size:.68rem;letter-spacing:.1em;overflow:hidden}
+.rc-pro::after{content:"";position:absolute;inset:0;background:linear-gradient(100deg,transparent 30%,rgba(255,255,255,.7) 50%,transparent 70%);transform:translateX(-120%);animation:rcBrilho 3.2s 1.2s infinite}
+@keyframes rcBrilho{0%,70%{transform:translateX(-120%)}100%{transform:translateX(120%)}}
+.pro-txt{display:inline-block;vertical-align:.12em;padding:2px 9px;border-radius:999px;background:var(--latao);color:var(--tinta);font-weight:800;font-size:.66rem;letter-spacing:.1em;line-height:1.5}
+#recursos h2{max-width:none}
 
 /* galeria */
 .galeria-topo{display:grid;grid-template-columns:1fr 1fr;gap:40px;align-items:end}
@@ -282,6 +215,27 @@ html{touch-action:manipulation}
 .foto b{font-family:"Bricolage Grotesque",system-ui,sans-serif;font-size:1.1rem}
 .foto span{display:block;color:var(--suave);font-size:.9rem}
 @media (max-width:760px){.galeria-topo{grid-template-columns:1fr}}
+
+/* depoimentos: carrossel, um cartão por pessoa */
+.carro-depos{--cw:min(78vw,350px)}
+.depo{margin:0;display:flex;flex-direction:column;background:var(--painel);border:1px solid var(--linha);border-radius:22px;padding:12px}
+.depo.ativo{border-color:var(--latao-escuro)}
+.depo .chat{flex:1;margin:0;justify-content:flex-start}
+.depo .bal{max-width:92%;overflow-wrap:anywhere}
+.depo-quem{display:flex;align-items:center;gap:11px;margin-top:12px;padding:0 4px 2px}
+.depo-quem i{flex:none;width:38px;height:38px;border-radius:50%;background:var(--latao);color:var(--tinta);font-style:normal;font-weight:800;display:grid;place-items:center;font-family:"Bricolage Grotesque",system-ui,sans-serif}
+.depo-quem span{min-width:0;color:var(--suave);font-size:.88rem;line-height:1.3}
+.depo-quem b{display:block;color:var(--texto);font-size:1rem}
+.depo-quem a{color:var(--latao);text-decoration:none}
+.depo-video{position:relative;flex:1;display:flex;flex-direction:column;justify-content:space-between;gap:16px;padding:20px 18px 18px;border-radius:16px;text-decoration:none;color:#fff;background:#3b1830;background:linear-gradient(150deg,#5b2a8c 0%,#b8336a 55%,#e88a3a 100%);overflow:hidden}
+.depo-video::before{content:"";position:absolute;inset:0;background:radial-gradient(circle at 85% 10%,rgba(255,255,255,.22),transparent 45%),linear-gradient(rgba(0,0,0,0),rgba(0,0,0,.35));pointer-events:none}
+.depo-video q{position:relative;font-family:"Bricolage Grotesque",system-ui,sans-serif;font-weight:700;font-size:1.22rem;line-height:1.25;letter-spacing:-.01em;quotes:"“" "”"}
+.depo-video .play{position:relative;display:inline-flex;align-items:center;gap:10px;font-weight:800;font-size:.95rem}
+.depo-video .play i{display:grid;place-items:center;width:40px;height:40px;border-radius:50%;background:#fff;color:#b8336a;box-shadow:0 0 0 0 rgba(255,255,255,.55);animation:depoPlay 2.2s infinite}
+.depo-video .play svg{width:16px;height:16px;fill:currentColor;margin-left:3px}
+@keyframes depoPlay{0%{box-shadow:0 0 0 0 rgba(255,255,255,.55)}70%,100%{box-shadow:0 0 0 14px rgba(255,255,255,0)}}
+.depo-quem i.ig{background:linear-gradient(150deg,#5b2a8c,#b8336a 55%,#e88a3a);color:#fff}
+@media (prefers-reduced-motion:reduce){.depo-video .play i{animation:none}}
 
 /* preço */
 .preco .wrap{display:grid;grid-template-columns:1fr 1fr;gap:60px;align-items:center}
@@ -295,6 +249,14 @@ html{touch-action:manipulation}
 .etiqueta li{display:flex;gap:10px;align-items:flex-start}
 .etiqueta li svg{flex:none;width:22px;height:22px;color:var(--patina-escura);margin-top:1px}
 .etiqueta .btn{width:100%;justify-content:center;font-size:1.1rem;padding:18px}
+.valor.riscado{position:relative;display:inline-block;color:#8a7a68}
+.valor.riscado::after{content:"";position:absolute;left:-4%;right:-4%;top:54%;height:.075em;border-radius:99px;background:#c0392b;transform:scaleX(0);transform-origin:left center;transition:transform .7s .35s cubic-bezier(.22,1,.36,1)}
+.etiqueta.visto .valor.riscado::after,.planos.deck .valor.riscado::after{transform:scaleX(1)}
+.gratis{display:inline-flex;align-items:center;gap:6px;margin:2px 0 8px;padding:5px 13px;border-radius:999px;background:var(--tinta);color:var(--latao);font-family:"Bricolage Grotesque",system-ui,sans-serif;font-weight:800;font-size:.9rem;letter-spacing:.02em}
+.depois{color:#6b5d4f;font-size:.95rem}
+@media (prefers-reduced-motion:reduce){.valor.riscado::after{transition:none;transform:scaleX(1)}}
+.etiqueta .btn-teste{margin-top:10px;background:transparent;border-color:var(--tinta);color:var(--tinta);font-size:1rem;padding:14px}
+.etiqueta .btn-teste:hover{background:rgba(42,36,32,.08)}
 .etiqueta .miudo{font-size:.85rem;color:#7a6a58;text-align:center;margin-top:12px}
 .argumentos{display:grid;gap:26px}
 .planos{display:grid;grid-template-columns:1fr 1fr;gap:28px;align-items:start}
@@ -414,7 +376,7 @@ document.addEventListener('click',function(e){var a=e.target.closest&&e.target.c
       FigPrice
     </a>
     <nav class="menu" aria-label="Seções">
-      <a href="#como">Como funciona</a><a href="#recursos">Pro</a><a href="#preco">Preço</a><a href="#duvidas">Dúvidas</a>
+      <a href="#jeito">Como funciona</a><a href="#recursos">Recursos</a><a href="#preco">Preço</a><a href="#duvidas">Dúvidas</a>
     </nav>
     <a class="btn btn-latao" href="app">Acessar o app</a>
   </div>
@@ -433,7 +395,6 @@ document.addEventListener('click',function(e){var a=e.target.closest&&e.target.c
       <div class="garantias">
         <span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5L20 7"/></svg><b id="tgG1" style="font-weight:inherit">Sem cartão: entra com o Google</b></span>
         <span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5L20 7"/></svg>Funciona sem internet</span>
-        <span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5L20 7"/></svg><b id="tgG3" style="font-weight:inherit">Garantia de 7 dias ao assinar</b></span>
       </div>
     </div>
     <div class="palco" aria-hidden="true">
@@ -461,27 +422,21 @@ document.addEventListener('click',function(e){var a=e.target.closest&&e.target.c
 </section>
 
 <div class="faixa" aria-hidden="true"><div>
-  <span>Escala 1/3 a 1/10</span><span>Pele realista ou anime</span><span>Metálico, cromo, galvanizado</span><span>Translúcido</span><span>Tinta e verniz automotivo</span><span>Embalagem</span><span>Catálogo com fotos</span><span>Envios e frete (Melhor Envio)</span><span>Despesas do estúdio</span><span>Painel Pro</span><span>Fila de peças</span><span>Mensagem para o WhatsApp</span><span>Funciona offline</span>
-  <span>Escala 1/3 a 1/10</span><span>Pele realista ou anime</span><span>Metálico, cromo, galvanizado</span><span>Translúcido</span><span>Tinta e verniz automotivo</span><span>Embalagem</span><span>Catálogo com fotos</span><span>Envios e frete (Melhor Envio)</span><span>Despesas do estúdio</span><span>Painel Pro</span><span>Fila de peças</span><span>Mensagem para o WhatsApp</span><span>Funciona offline</span>
+  <span><b>10 coisas mudam o preço de uma peça</b></span><span>Escala</span><span>Pele</span><span>Base</span><span>Translúcido</span><span>Metálico</span><span>Verniz</span><span>Head extra</span><span>Mãos extras</span><span>Embalagem</span><span>Sua margem</span><span><b>O FigPrice lembra de todas</b></span>
+  <span><b>10 coisas mudam o preço de uma peça</b></span><span>Escala</span><span>Pele</span><span>Base</span><span>Translúcido</span><span>Metálico</span><span>Verniz</span><span>Head extra</span><span>Mãos extras</span><span>Embalagem</span><span>Sua margem</span><span><b>O FigPrice lembra de todas</b></span>
 </div></div>
 
 <section id="problema">
   <div class="wrap">
     <h2 class="aparece">Orçamento toma um tempo que você não tem.</h2>
     <p class="lead aparece">Toda encomenda começa com a mesma pergunta.</p>
-    <div class="dores">
-      <div class="dor aparece">
-        <div>
-          <div class="conta-linha"><div class="contador" data-ate="10">0</div><h3 class="conta-txt">COISAS MUDAM O PREÇO<small>de uma única peça</small></h3></div>
-          <p style="margin-top:16px">Um Aquaman 1/3 tem escala, pele, base enorme, translúcido, metálico, verniz automotivo, head extra, mãos extras, embalagem e a sua margem. Fazer isso de cabeça, toda vez, é pedir para esquecer alguma coisa.</p>
-        </div>
-        <div class="lista-itens"><span>Escala</span><span>Pele</span><span>Base</span><span>Translúcido</span><span>Metálico</span><span>Verniz</span><span>Head extra</span><span>Mãos extras</span><span>Embalagem</span><span>Margem</span></div>
-      </div>
-      <div class="dor aparece"><h3>O item esquecido <span class="real">sai do seu bolso</span></h3>
+    <div class="carro carro-dores aparece" data-carro>
+      <div class="carro-pista dores" tabindex="0" aria-label="Problemas do orçamento">
+      <div class="dor carro-item"><h3>O item esquecido <span class="real">sai do seu bolso</span></h3>
         <p>Embalagem, o pote de tinta automotiva comprado só para aquele projeto, a head extra. O que fica de fora vira prejuízo.</p>
         <ul class="esq" aria-hidden="true"><li class="ok">Impressão e resina<b>R$ 180</b></li><li class="ok">Pintura<b>R$ 420</b></li><li class="ok">Head extra<b>R$ 90</b></li><li class="fora">Embalagem<b>− R$ 53</b></li></ul>
         <p class="dor-marca"><svg aria-hidden="true"><use href="#lgFP"/></svg>O FigPrice lembra por você.</p></div>
-      <div class="dor aparece"><h3>O cliente pergunta e você <span class="real">enrola</span></h3>
+      <div class="dor carro-item"><h3>O cliente pergunta e você <span class="real">enrola</span></h3>
         <p>Enquanto você faz a conta, o cliente esfria.</p>
         <div class="chat" aria-label="Exemplo de conversa">
           <p class="bal ele">Oi! Quanto fica um guerreiro 1/6 com base grande?</p>
@@ -489,11 +444,13 @@ document.addEventListener('click',function(e){var a=e.target.closest&&e.target.c
           <p class="bal ele">E aí, conseguiu ver?</p>
           <p class="bal ele digitando" aria-hidden="true"><i></i><i></i><i></i></p>
         </div>
-        <p class="dor-marca"><svg aria-hidden="true"><use href="#lgFP"/></svg>Com o FigPrice, você responde em 1 minuto.</p></div>
-      <div class="dor aparece"><h3>Parcelas <span class="real">perdidas</span> no WhatsApp</h3>
+        <p class="dor-marca"><svg aria-hidden="true"><use href="#lgFP"/></svg>Com o FigPrice, você responde em 30 segundos.</p></div>
+      <div class="dor carro-item"><h3>Parcelas <span class="real">perdidas</span> no WhatsApp</h3>
         <p>Quem pagou a entrada? Qual parcela falta? Quanto o cliente ainda deve?</p>
         <ul class="parc" aria-hidden="true"><li class="ok">Entrada<b>R$ 640</b></li><li class="ok">2ª parcela<b>R$ 320</b></li><li class="duv">3ª parcela<b>?</b></li><li class="duv">4ª parcela<b>?</b></li></ul>
         <p class="dor-marca"><svg aria-hidden="true"><use href="#lgFP"/></svg>O FigPrice lembra cada parcela.</p></div>
+      </div>
+      <div class="carro-ctrl"><button class="carro-seta" type="button" data-dir="-1" aria-label="Anterior"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><div class="carro-pontos"></div><button class="carro-seta" type="button" data-dir="1" aria-label="Próximo"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button></div>
     </div>
   </div>
 </section>
@@ -532,65 +489,66 @@ document.addEventListener('click',function(e){var a=e.target.closest&&e.target.c
   </div>
 </section>
 
-<section id="como">
+<section id="recursos">
   <div class="wrap">
     <h2 class="aparece">Marque, confira, envie.</h2>
     <p class="grito aparece">Nada de planilha.</p>
-    <p class="lead aparece">Planilha de Excel é difícil de mexer e ninguém usa por muito tempo. No FigPrice você só toca nas opções.</p>
-    <div class="passos">
-      <div class="passo aparece"><h3>Marque o que a peça tem</h3><p>Escala, pele, roupa, base, metálico, translúcido.</p><div class="shot"><div class="mk mk1" aria-hidden="true"><div class="mk-topo"><svg aria-hidden="true"><use href="#lgFP"/></svg><div><b>Orçamento avulso</b><small>novo orçamento · sem cliente</small></div></div>
-  <div class="mk-g"><b>Escala</b><div class="mk-seg"><span>1/10</span><span data-t="1480">1/6</span><span>1/4</span><span>1/3</span></div></div>
-  <div class="mk-g"><b>Pele à mostra</b><div class="mk-seg"><span>Nenhuma</span><span>Pouca</span><span data-t="420">Média</span><span>Muita</span></div></div>
-  <div class="mk-g"><b>Tamanho da base</b><div class="mk-seg"><span>Plaquinha</span><span>Normal</span><span data-t="380">Grande</span><span>Enorme</span></div></div>
-  <div class="mk-g"><b>Metálico</b><div class="mk-seg"><span>Nenhum</span><span data-t="310">Simples</span><span>Caro</span><span>Cromo</span></div></div>
-  <div class="mk-g mk-lin"><b>Heads extras</b><i class="mk-sw" data-t="260"></i></div>
-  <div class="mk-valor"><small>VALOR SUGERIDO</small><b class="mk-v">R$ 0</b></div>
-  <i class="mk-dedo"></i></div></div></div>
-      <div class="passo aparece"><h3>Confira o cálculo</h3><p>O valor fica sempre visível. Toque e veja item por item.</p><div class="shot"><div class="mk mk2" aria-hidden="true"><div class="mk-topo"><svg aria-hidden="true"><use href="#lgFP"/></svg><div><b>Orçamento avulso</b><small>novo orçamento · sem cliente</small></div></div>
-  <div class="mk-g"><b>Escala</b><div class="mk-seg"><span>1/10</span><span class="on">1/6</span><span>1/4</span><span>1/3</span></div></div>
-  <div class="mk-g"><b>Pele à mostra</b><div class="mk-seg"><span>Nenhuma</span><span>Pouca</span><span class="on">Média</span><span>Muita</span></div></div>
-  <div class="mk-g"><b>Metálico</b><div class="mk-seg"><span>Nenhum</span><span class="on">Simples</span><span>Caro</span><span>Cromo</span></div></div>
-  <div class="mk-rec"><div class="mk-rec-topo"><div><small>VALOR SUGERIDO</small><b>R$ 2.850</b></div><span class="mk-ver">Ver cálculo</span></div>
-  <ul><li><span>Personagem 1/6</span><b>R$ 1.480</b></li><li><span>Pele média</span><b>R$ 420</b></li><li><span>Base grande</span><b>R$ 380</b></li><li><span>Metálico</span><b>R$ 310</b></li><li><span>Heads extras</span><b>R$ 260</b></li><li class="mk-tot"><span>Total</span><b>R$ 2.850</b></li></ul></div>
-  <i class="mk-dedo"></i></div></div></div>
-      <div class="passo aparece"><h3>Copie e mande ao cliente</h3><p>Mensagem pronta, com total, entrada e parcelas.</p><div class="shot"><div class="mk mk3" aria-hidden="true"><div class="mk-tela mk-app"><div class="mk-topo"><svg aria-hidden="true"><use href="#lgFP"/></svg><div><b>Orçamento avulso</b><small>novo orçamento · sem cliente</small></div></div>
-  <div class="mk-msg"><p>*Estúdio Forja e Fúria*</p><p>*1- Guerreiro 1/6*</p><p>*Valor total*<br>R$ 2.850,00</p><p>*Entrada (40%) para iniciar*<br>R$ 1.140,00</p><p>*Restante*<br>R$ 1.710,00 a combinar</p></div>
-  <span class="mk-copiar">Copiar mensagem</span></div>
-  <div class="mk-tela mk-zap"><div class="mk-zap-topo"><i></i><div><b>Cliente</b><small>online</small></div></div>
-  <div class="mk-zap-chat"><p class="mk-bal ele">Oi! Quanto fica um guerreiro 1/6 com base grande?</p><p class="mk-bal eu mk-env">Estúdio Forja e Fúria<br>1- Guerreiro 1/6<br>Valor total: R$ 2.850,00<br>Entrada (40%): R$ 1.140,00<br>Restante: R$ 1.710,00<em>✓✓</em></p><p class="mk-bal ele mk-resp">Fechado! Mando a entrada agora 🙌</p></div></div>
-  <i class="mk-dedo"></i></div></div></div>
+    <p class="lead aparece">Tudo o que o FigPrice faz, do orçamento até a peça chegar no cliente. Os marcados com <b class="pro-txt">PRO</b> vêm no FigPrice Pro.</p>
+    <div class="carro carro-recs aparece" data-carro>
+      <div class="carro-pista" tabindex="0" aria-label="Recursos do FigPrice">
+        <article class="carro-item rec"><div class="rec-tela" style="--de:0%;--ate:-30%"><img src="img/rec-orcar.webp" alt="Tela de orçamento com as opções da peça marcadas" width="540" height="1169" loading="lazy" decoding="async"></div><div class="rec-txt"><h3>Orçamento em 30 segundos</h3><p>Marque o que a peça tem e o valor aparece na hora.</p></div></article>
+        <article class="carro-item rec"><div class="rec-tela" style="--de:0%;--ate:-14%"><img src="img/rec-escalas.webp" alt="A mesma peça orçada em 1/10, 1/6 e 1/4" width="540" height="1169" loading="lazy" decoding="async"></div><div class="rec-txt"><h3>Várias escalas num toque</h3><p>O preço da peça em 1/10, 1/6 e 1/4 no mesmo orçamento.</p></div></article>
+        <article class="carro-item rec"><div class="rec-tela" style="--de:-14%;--ate:-36%"><img src="img/rec-mensagem.webp" alt="Mensagem do orçamento pronta para copiar" width="540" height="1169" loading="lazy" decoding="async"></div><div class="rec-txt"><h3>Mensagem pronta</h3><p>Total, entrada e parcelas prontos para colar no WhatsApp.</p></div></article>
+        <article class="carro-item rec"><div class="rec-tela" style="--de:-6%;--ate:-42%"><img src="img/rec-calibracao.webp" alt="Calibração: escolha da escala de uma peça já vendida" width="540" height="1169" loading="lazy" decoding="async"></div><div class="rec-txt"><h3>Aprende o seu preço</h3><p>Ensine com 3 peças que você já vendeu e ele cobra do seu jeito.</p></div></article>
+        <article class="carro-item rec"><div class="rec-tela" style="--de:0%;--ate:-40%"><img src="img/rec-clientes.webp" alt="Lista de clientes com o que falta receber" width="540" height="1169" loading="lazy" decoding="async"></div><div class="rec-txt"><span class="rc-pro">PRO</span><h3>Clientes e peças</h3><p>Cada cliente com as peças, o andamento e o que falta receber.</p></div></article>
+        <article class="carro-item rec"><div class="rec-tela" style="--de:0%;--ate:-32%"><img src="img/rec-peca.webp" alt="Peça com andamento e pagamentos" width="540" height="1169" loading="lazy" decoding="async"></div><div class="rec-txt"><span class="rc-pro">PRO</span><h3>Quem falta pagar</h3><p>Entrada, parcelas e quanto cada cliente ainda deve.</p></div></article>
+        <article class="carro-item rec"><div class="rec-tela" style="--de:0%;--ate:-30%"><img src="img/rec-painel.webp" alt="Painel com o dinheiro do mês" width="540" height="1169" loading="lazy" decoding="async"></div><div class="rec-txt"><span class="rc-pro">PRO</span><h3>Painel do seu dinheiro</h3><p>Quanto entrou, quanto falta receber e uma dica para o mês.</p></div></article>
+        <article class="carro-item rec"><div class="rec-tela" style="--de:0%;--ate:-40%"><img src="img/rec-fila.webp" alt="Fila de peças com foto e etapa" width="540" height="1169" loading="lazy" decoding="async"></div><div class="rec-txt"><span class="rc-pro">PRO</span><h3>Fila de peças</h3><p>Impressão, pintura e embalagem na ordem, com a foto de cada peça.</p></div></article>
+        <article class="carro-item rec"><div class="rec-tela" style="--de:-14%;--ate:-40%"><img src="img/rec-envio.webp" alt="Opções de frete do Melhor Envio" width="540" height="1169" loading="lazy" decoding="async"></div><div class="rec-txt"><span class="rc-pro">PRO</span><h3>Frete e etiqueta</h3><p>Fretes do Melhor Envio para o cliente escolher, e o rastreio depois.</p></div></article>
+        <article class="carro-item rec"><div class="rec-tela" style="--de:0%;--ate:-40%"><img src="img/rec-catalogo.webp" alt="Catálogo de peças com fotos" width="540" height="1169" loading="lazy" decoding="async"></div><div class="rec-txt"><span class="rc-pro">PRO</span><h3>Catálogo com link</h3><p>Suas peças com foto num link para mandar ao cliente.</p></div></article>
+      </div>
+      <div class="carro-ctrl"><button class="carro-seta" type="button" data-dir="-1" aria-label="Anterior"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><div class="carro-pontos"></div><button class="carro-seta" type="button" data-dir="1" aria-label="Próximo"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button></div>
     </div>
   </div>
 </section>
 
-<section id="recursos">
+<section id="quemusa">
   <div class="wrap">
-    <h2 class="aparece">Com o FigPrice Pro, acompanhe tudo depois do orçamento.</h2>
-    <p class="lead aparece">Clientes, pagamentos, parcelas, fila de peças, despesas do estúdio, envios com Melhor Envio, catálogo com fotos compartilhável e um Painel que mostra quanto entrou e quanto sobrou de verdade.</p>
-    <div class="recursos">
-      <article class="rec r1 aparece"><h3>Clientes, entradas e parcelas</h3><p>Cada cliente guarda o histórico de peças. Registre cada pagamento e veja quanto falta. Quando a soma fecha o total, a peça se marca como concluída sozinha.</p><div class="mini"><div class="mk rmk rA" aria-hidden="true">
-  <div class="ra-topo"><b>2- Ronin 1/6</b><small>Rafael Souza</small></div>
-  <div class="ra-et"><span>Impressão</span><span>Pintura</span><span>Embalagem</span><span>Pronta</span><span>Entregue</span></div>
-  <div class="ra-pg"><div class="ra-pg-l"><span>Pago</span><b class="ra-v">R$ 1.378</b><small>de R$ 3.445</small></div><div class="ra-barra"><i></i></div></div>
-  <div class="ra-lista"><p><span>Entrada</span><b>R$ 1.378</b></p></div>
-  <span class="ra-ok">Peça quitada! ✓</span>
-  <i class="mk-dedo"></i></div></div></article>
-      <article class="rec r2 aparece"><h3>Quem está devendo, num olhar</h3><p>A lista de clientes mostra quanto cada um ainda tem a pagar.</p><div class="mini"><div class="mk rmk rB" aria-hidden="true">
-  <div class="rb-cab"><b>Clientes</b><small>quem ainda vai te pagar</small></div>
-  <p class="rb-l"><span><b>Marina Costa</b><small>Arqueira élfica 1/4</small></span><em>falta R$ 2.100</em></p>
-  <p class="rb-l rb-at"><span><b>Bianca Rocha</b><small>parcela atrasada</small></span><em>falta R$ 630</em></p>
-  <p class="rb-l"><span><b>Rafael Souza</b><small>Ronin 1/6</small></span><em>falta R$ 2.067</em></p>
-  <p class="rb-l rb-pg"><span><b>Lucas Almeida</b><small>Dragão 1/10</small></span><em>pago ✓</em></p></div></div></article>
-      <article class="rec r3 aparece"><h3>Painel do seu dinheiro</h3><p>Quanto entrou, quanto falta receber no mês e quem está atrasado, num olhar. Quando tudo vai bem, ele te dá os parabéns; quando não vai, te dá uma dica.</p><div class="mini"><div class="mk rmk rC" aria-hidden="true">
-  <small class="rc-r">RECEBIDO EM NOVEMBRO</small><b class="rc-v">R$ 0</b>
-  <div class="rc-graf"><i style="--h:38%"></i><i style="--h:55%"></i><i style="--h:42%"></i><i style="--h:70%"></i><i style="--h:61%"></i><i class="hj" style="--h:88%"></i></div>
-  <div class="rc-3"><span><small>Entrou</small><b>R$ 3.478</b></span><span><small>Despesas</small><b>R$ 738</b></span><span class="ok"><small>Sobrou</small><b>R$ 2.740</b></span></div>
-  <p class="rc-dica">🏆 Seu melhor mês dos últimos 6!</p></div></div></article>
+    <h2 class="aparece">Quem já usa, conta.</h2>
+    <p class="lead aparece">Do jeito que escreveram.</p>
+    <div class="carro carro-depos aparece" data-carro>
+      <div class="carro-pista" tabindex="0" aria-label="Depoimentos">
+      <figure class="carro-item depo">
+        <a class="depo-video" href="https://www.instagram.com/reel/Df42MtYTzzj/" target="_blank" rel="noopener">
+          <q>Em menos de 30 segundos a gente tem um orçamento completo e confiável, em uma peça toda detalhada. (…) O aplicativo se ajusta à sua forma de precificar. Super recomendo.</q>
+          <span class="play"><i aria-hidden="true"><svg viewBox="0 0 16 16"><path d="M3 1.8v12.4L13.5 8z"/></svg></i>Ver o vídeo dela</span>
+        </a>
+        <figcaption class="depo-quem"><i class="ig" aria-hidden="true">N</i><span><b>Noratoy</b>num reel no Instagram</span></figcaption>
+      </figure>
+      <figure class="carro-item depo">
+        <div class="chat">
+          <p class="bal ele">vey ele me poupa muito tempo</p>
+          <p class="bal ele">e orçamento fica clean demais, e com cara de studio</p>
+        </div>
+        <figcaption class="depo-quem"><i aria-hidden="true">W</i><span><b>Wesley</b>no WhatsApp</span></figcaption>
+      </figure>
+      <figure class="carro-item depo">
+        <div class="chat">
+          <p class="bal ele">acabei de fechar um orçamento para um cliente aqui 1/10. Eu to indo no mercado e ja consegui gerar</p>
+        </div>
+        <figcaption class="depo-quem"><i aria-hidden="true">A</i><span><b>Antares Studio</b><a href="https://www.instagram.com/anttaresstudio/" target="_blank" rel="noopener">@anttaresstudio</a></span></figcaption>
+      </figure>
+      <figure class="carro-item depo">
+        <div class="chat">
+          <p class="bal ele">app ta me ajudando demais (…) economizo tempo so copiando sem precisar refazer</p>
+        </div>
+        <figcaption class="depo-quem"><i aria-hidden="true">G</i><span><b>Giovani</b>no WhatsApp</span></figcaption>
+      </figure>
+      </div>
+      <div class="carro-ctrl"><button class="carro-seta" type="button" data-dir="-1" aria-label="Anterior"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><div class="carro-pontos"></div><button class="carro-seta" type="button" data-dir="1" aria-label="Próximo"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button></div>
     </div>
   </div>
 </section>
-
-
 
 <section class="preco" id="preco">
   <div class="wrap">
@@ -598,8 +556,9 @@ document.addEventListener('click',function(e){var a=e.target.closest&&e.target.c
     <div class="planos">
     <div class="etiqueta aparece">
       <h3>FigPrice Básico</h3>
-      <div class="valor"><small>R$</small>19,90</div>
-      <p>por mês, ou <b>R$ 199 por ano</b> (2 meses grátis)</p>
+      <div class="valor riscado"><small>R$</small>19,90</div>
+      <p><span class="gratis">7 dias grátis</span></p>
+      <p class="depois">depois, R$ 19,90 por mês ou <b>R$ 199 por ano</b> (2 meses grátis)</p>
       <ul>
         <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5L20 7"/></svg>Orçamento completo, com o valor na hora</li>
         <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5L20 7"/></svg>Mensagem pronta para o WhatsApp</li>
@@ -607,14 +566,14 @@ document.addEventListener('click',function(e){var a=e.target.closest&&e.target.c
         <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5L20 7"/></svg>Backup e sincronização automática no Google Drive</li>
         <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5L20 7"/></svg>Até 2 aparelhos (computador e celular)</li>
       </ul>
-      <a class="btn btn-latao" href="https://buy.stripe.com/9B69AV3QY07LdjG3LG9k403">Assinar o Básico mensal</a>
-      <a class="btn" href="https://buy.stripe.com/bJeaEZ1IQ8Eh5Re4PK9k400" style="margin-top:10px;background:var(--tinta);color:var(--papel);text-align:center">Básico anual · R$ 199</a>
+      <a class="btn btn-latao" href="app?teste=1">Testar 7 dias grátis</a>
     </div>
     <div class="etiqueta pro aparece">
       <span class="selo-pro">PRO</span>
       <h3>FigPrice Pro</h3>
-      <div class="valor"><small>R$</small>39,90</div>
-      <p>por mês, ou <b>R$ 399 por ano</b> (2 meses grátis)</p>
+      <div class="valor riscado"><small>R$</small>39,90</div>
+      <p><span class="gratis">7 dias grátis</span></p>
+      <p class="depois">depois, R$ 39,90 por mês ou <b>R$ 399 por ano</b> (2 meses grátis)</p>
       <ul>
         <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5L20 7"/></svg>Tudo do Básico</li>
         <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5L20 7"/></svg>Clientes, pagamentos, parcelas e despesas do estúdio</li>
@@ -622,11 +581,10 @@ document.addEventListener('click',function(e){var a=e.target.closest&&e.target.c
         <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5L20 7"/></svg>Fila de peças com previsão e envios pelo Melhor Envio</li>
         <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5L20 7"/></svg>Catálogo com fotos e link compartilhável para clientes</li>
       </ul>
-      <a class="btn btn-latao" href="https://buy.stripe.com/fZu14p9bif2FfrObe89k401">Assinar o Pro mensal</a>
-      <a class="btn" href="https://buy.stripe.com/14AbJ30EM1bPcfC9609k405" style="margin-top:10px;background:var(--tinta);color:var(--papel);text-align:center">Pro anual · R$ 399</a>
+      <a class="btn btn-latao" href="app?teste=1">Testar 7 dias grátis</a>
     </div>
     <p class="arraste" aria-hidden="true"><i>👆</i>Arraste o cartão para ver o outro plano</p>
-    <p class="miudo-planos">Mensal no cartão. Anual à vista, no Pix ou no cartão. O código de ativação chega no seu e-mail. Já assina o Básico? O upgrade para o Pro (e o teste grátis de 7 dias) fica dentro do app, em Configurações &gt; Seu plano.</p>
+    <p class="miudo-planos">O teste não pede cartão: é só entrar com a sua conta do Google. Para assinar depois, é pelo próprio app: mensal no cartão ou anual à vista, no Pix ou no cartão.</p>
     </div>
     <div class="argumentos">
       <h2 class="aparece">Se paga no primeiro orçamento.</h2>
@@ -641,7 +599,7 @@ document.addEventListener('click',function(e){var a=e.target.closest&&e.target.c
   <div class="wrap faq">
     <h2 class="aparece">Dúvidas</h2>
     <details><summary>Funciona no iPhone?</summary><p>Sim. O FigPrice roda no navegador do celular, em Android e iPhone. Abra o link, toque em "Adicionar à tela inicial" e ele fica com ícone, como um app.</p></details>
-    <details><summary>Como instalar para usar sem internet?</summary><p><b>Android (Chrome):</b> abra o app, toque nos três pontinhos ⋮ e em "Instalar app". Não use "Criar atalho", que não funciona sem internet.<br><b>iPhone (Safari):</b> abra o app, toque em Compartilhar (o quadrado com a seta para cima) e em "Adicionar à Tela de Início".<br>Depois, abra sempre pelo ícone. O próprio app também mostra esse passo a passo.</p></details>
+    <details><summary>Preciso instalar?</summary><p>Não. O FigPrice abre direto no navegador. Instalar é opcional: deixa o ícone na tela e faz funcionar sem internet.<br><b>Android (Chrome):</b> abra o app, toque nos três pontinhos ⋮ e em "Instalar app". Não use "Criar atalho", que não funciona sem internet.<br><b>iPhone (Safari):</b> abra o app, toque em Compartilhar (o quadrado com a seta para cima) e em "Adicionar à Tela de Início".<br>Depois, abra sempre pelo ícone. O próprio app também mostra esse passo a passo.</p></details>
     <details><summary>Precisa de internet?</summary><p>Só para ativar na primeira vez e para conferir a licença de tempos em tempos. No dia a dia, funciona sem internet.</p></details>
     <details><summary>Preciso calcular resina, tinta e horas de trabalho?</summary><p>Não, e essa é a ideia. Calcular insumo por insumo é o jeito antigo: dá trabalho a cada peça, e no fim o grosso do preço de uma estátua pintada à mão nem é material, é o seu tempo e a sua mão. No FigPrice você calibra uma vez com peças que já vendeu, e os seus custos e o seu trabalho já ficam dentro dos seus preços. Dali em diante é só marcar o que a peça tem. O que pesa de verdade tem campo próprio: embalagem, tinta automotiva e taxa da maquininha.</p></details>
     <details><summary>O app decide o preço por mim?</summary><p>Não. O preço é seu. O FigPrice aprende como você cobra e repete o mesmo critério em cada peça nova, sem esquecer nada. Quer cobrar mais ou menos? É só mudar os seus valores.</p></details>
@@ -752,95 +710,51 @@ document.querySelectorAll(".aparece").forEach(el => obs.observe(el));
 })();
 </script>
 <script>
-/* telinhas animadas dos passos 1, 2 e 3 */
-(function(){
-  const reduzM = matchMedia("(prefers-reduced-motion: reduce)").matches;
-  const dorme = ms => new Promise(r => setTimeout(r, ms));
-  const real = n => "R$ " + Math.round(n).toLocaleString("pt-BR");
-  function maquina(mk, roteiro, final){
-    let vis = false;
-    new IntersectionObserver(es => es.forEach(e => vis = e.isIntersecting), {threshold: .35}).observe(mk);
-    if (reduzM){ final(); return; }
-    const dedo = mk.querySelector(".mk-dedo");
-    const toca = async el => {
-      const r = el.getBoundingClientRect(), m = mk.getBoundingClientRect();
-      dedo.style.opacity = 1;
-      dedo.style.transform = "translate(" + (r.left - m.left + r.width / 2) + "px," + (r.top - m.top + r.height / 2) + "px)";
-      await dorme(620); dedo.classList.add("tap"); await dorme(200); dedo.classList.remove("tap");
-    };
-    const some = () => { dedo.style.opacity = 0; };
-    (async () => { for (;;){ while (!vis) await dorme(300); await roteiro(toca, some); } })();
+/* carrossel: arrasta para o lado; o cartão do meio fica em destaque, os do lado diminuem e apagam */
+document.querySelectorAll("[data-carro]").forEach(carro => {
+  const pista = carro.querySelector(".carro-pista"), itens = [...pista.children];
+  const pontos = carro.querySelector(".carro-pontos"), setas = [...carro.querySelectorAll(".carro-seta")];
+  const reduz = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const dots = itens.map((it, i) => { const b = document.createElement("button"); b.type = "button"; b.setAttribute("aria-label", "Cartão " + (i + 1) + " de " + itens.length); b.addEventListener("click", () => vai(i)); pontos.appendChild(b); return b; });
+  let atual = -1, pedido = 0;
+  const centro = it => it.offsetLeft + it.offsetWidth / 2;
+  const rola = () => pista.scrollWidth > pista.clientWidth + 2;
+  function vai(i){ i = Math.max(0, Math.min(itens.length - 1, i)); pista.scrollTo({left: centro(itens[i]) - pista.clientWidth / 2, behavior: reduz ? "auto" : "smooth"}); }
+  function pinta(){
+    pedido = 0;
+    const r = rola(), meio = pista.scrollLeft + pista.clientWidth / 2;
+    carro.classList.toggle("parado", !r);
+    let melhor = 0, dm = Infinity;
+    itens.forEach((it, i) => {
+      const d = r ? Math.abs(centro(it) - meio) / (it.offsetWidth + 16) : 0;
+      if (d < dm){ dm = d; melhor = i; }
+      const k = Math.min(1, d);
+      it.style.transform = r && !reduz ? "scale(" + (1 - .08 * k).toFixed(3) + ")" : "";
+      it.style.opacity = r ? (1 - .55 * k).toFixed(3) : "";
+    });
+    if (melhor !== atual){
+      atual = melhor;
+      itens.forEach((it, i) => it.classList.toggle("ativo", i === melhor));
+      dots.forEach((d, i) => { d.classList.toggle("on", i === melhor); d.setAttribute("aria-current", i === melhor ? "true" : "false"); });
+    }
+    setas.forEach(st => st.disabled = Number(st.dataset.dir) < 0 ? atual <= 0 : atual >= itens.length - 1);
   }
-  function conta(el, de, ate){
-    const t0 = performance.now();
-    const f = t => { const k = Math.min(1, (t - t0) / 420); el.textContent = real(de + (ate - de) * k); if (k < 1) requestAnimationFrame(f); };
-    requestAnimationFrame(f);
+  const agenda = () => { if (!pedido) pedido = requestAnimationFrame(pinta); };
+  pista.addEventListener("scroll", agenda, {passive: true});
+  addEventListener("resize", agenda);
+  setas.forEach(st => st.addEventListener("click", () => vai(atual + Number(st.dataset.dir))));
+  pinta();
+  /* na 1ª vez que aparece, os cartões dão uma puxadinha para o lado: mostra que dá para arrastar */
+  if (!reduz){
+    const o = new IntersectionObserver(es => es.forEach(e => {
+      if (!e.isIntersecting) return; o.disconnect();
+      if (!rola()) return;
+      setTimeout(() => { carro.classList.add("dica"); setTimeout(() => carro.classList.remove("dica"), 1300); }, 700);
+    }), {threshold: .55});
+    o.observe(carro);
+    pista.addEventListener("pointerdown", () => carro.classList.remove("dica"), {passive: true});
   }
-  const [m1, m2, m3] = document.querySelectorAll(".passos .mk");
-  if (m1){
-    const alvos = [...m1.querySelectorAll("[data-t]")], v = m1.querySelector(".mk-v"), caixa = m1.querySelector(".mk-valor");
-    maquina(m1, async (toca, some) => {
-      alvos.forEach(a => a.classList.remove("on")); v.textContent = real(0); let soma = 0;
-      await dorme(700);
-      for (const a of alvos){
-        await toca(a); a.classList.add("on");
-        const n = soma + Number(a.dataset.t); conta(v, soma, n); soma = n;
-        caixa.classList.remove("pula"); void caixa.offsetWidth; caixa.classList.add("pula");
-        await dorme(450);
-      }
-      some(); await dorme(2600);
-    }, () => { alvos.forEach(a => a.classList.add("on")); v.textContent = real(2850); });
-  }
-  if (m2){
-    const rec = m2.querySelector(".mk-rec"), ver = m2.querySelector(".mk-ver"), lis = [...rec.querySelectorAll("li")];
-    maquina(m2, async (toca, some) => {
-      rec.classList.remove("aberto"); lis.forEach(l => l.classList.remove("on")); ver.textContent = "Ver cálculo";
-      await dorme(900); await toca(ver); rec.classList.add("aberto"); ver.textContent = "Fechar"; some();
-      for (const l of lis){ await dorme(380); l.classList.add("on"); }
-      await dorme(2800); await toca(ver); rec.classList.remove("aberto"); ver.textContent = "Ver cálculo"; some();
-      lis.forEach(l => l.classList.remove("on")); await dorme(900);
-    }, () => { rec.classList.add("aberto"); lis.forEach(l => l.classList.add("on")); ver.textContent = "Fechar"; });
-  }
-  if (m3){
-    const bt = m3.querySelector(".mk-copiar"), env = m3.querySelector(".mk-env"), resp = m3.querySelector(".mk-resp"), ck = env.querySelector("em");
-    maquina(m3, async (toca, some) => {
-      m3.classList.remove("zap"); bt.classList.remove("ok"); bt.textContent = "Copiar mensagem"; env.classList.remove("on"); resp.classList.remove("on"); ck.classList.remove("lido");
-      await dorme(900); await toca(bt); bt.classList.add("ok"); bt.textContent = "Copiada ✓"; some();
-      await dorme(900); m3.classList.add("zap"); await dorme(800);
-      env.classList.add("on"); await dorme(1100); ck.classList.add("lido"); await dorme(900); resp.classList.add("on");
-      await dorme(3000);
-    }, () => { m3.classList.add("zap"); env.classList.add("on"); resp.classList.add("on"); ck.classList.add("lido"); });
-  }
-})();
-/* cartões do Pro: etapas da peça, quem deve, Painel */
-(function(){
-  const reduzM = matchMedia("(prefers-reduced-motion: reduce)").matches, dorme = ms => new Promise(r => setTimeout(r, ms));
-  const real = n => "R$ " + Math.round(n).toLocaleString("pt-BR");
-  const vendo = el => { let v = false; new IntersectionObserver(es => es.forEach(e => { v = e.isIntersecting; if (v) el.classList.add("vis"); }), {threshold: .3}).observe(el); return () => v; };
-  const conta = (el, de, ate, ms) => { const t0 = performance.now(); const f = t => { const k = Math.min(1, (t - t0) / ms); el.textContent = real(de + (ate - de) * (1 - Math.pow(1 - k, 3))); if (k < 1) requestAnimationFrame(f); }; requestAnimationFrame(f); };
-  const A = document.querySelector(".rA");
-  if (A){
-    const et = [...A.querySelectorAll(".ra-et span")], bar = A.querySelector(".ra-barra i"), v = A.querySelector(".ra-v"), lista = A.querySelector(".ra-lista"), ok = A.querySelector(".ra-ok"), dedo = A.querySelector(".mk-dedo"), ve = vendo(A);
-    const toca = async el => { const r = el.getBoundingClientRect(), m = A.getBoundingClientRect(); dedo.style.opacity = 1; dedo.style.transform = "translate(" + (r.left - m.left + r.width / 2) + "px," + (r.top - m.top + r.height / 2) + "px)"; await dorme(560); dedo.classList.add("tap"); await dorme(180); dedo.classList.remove("tap"); };
-    const pags = [[689, "2ª parcela"], [689, "3ª parcela"], [689, "4ª parcela"]], total = 3445;
-    const estado = (i, pago) => { et.forEach((e, k) => { e.classList.toggle("feito", k < i); e.classList.toggle("on", k === i); }); bar.style.width = Math.round(pago / total * 100) + "%"; };
-    if (reduzM){ estado(4, total); v.textContent = real(total); ok.classList.add("on"); }
-    else (async () => { for (;;){
-      while (!ve()) await dorme(300);
-      let pago = 1378; estado(0, pago); v.textContent = real(pago); lista.innerHTML = "<p><span>Entrada</span><b>R$ 1.378</b></p>"; ok.classList.remove("on"); await dorme(800);
-      for (let i = 1; i <= 4; i++){
-        await toca(et[i]); estado(i, pago);
-        if (i <= 3){ const [val, nome] = pags[i - 1]; await dorme(350); const de = pago; pago += val; conta(v, de, pago, 500); estado(i, pago);
-          const p = document.createElement("p"); p.innerHTML = "<span></span><b></b>"; p.firstChild.textContent = nome; p.lastChild.textContent = real(val); lista.appendChild(p); if (lista.children.length > 2) lista.firstChild.remove(); }
-        await dorme(650);
-      }
-      dedo.style.opacity = 0; ok.classList.add("on"); await dorme(2600);
-    } })();
-  }
-  const C = document.querySelector(".rC");
-  if (C){ const v = C.querySelector(".rc-v"), ve = vendo(C); if (reduzM) v.textContent = real(3478); else (async () => { while (!ve()) await dorme(300); conta(v, 0, 3478, 1200); })(); }
-  const B = document.querySelector(".rB"); if (B) vendo(B);
-})();
+});
 /* planos no celular: pilha de cartões que se arrasta */
 (function(){
   const box = document.querySelector(".planos"), abas = document.querySelector(".planos-abas");
