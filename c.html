@@ -162,7 +162,10 @@ async function carregar(){
   if (!pecas.length){ aviso(cat.estudio || "Catálogo", "Ainda não há peças com foto neste catálogo."); return; }
   const carr = document.createElement("div"); carr.className = "carr"; carr.innerHTML = '<div class="roda"></div><span>Carregando o catálogo…</span>'; document.body.append(carr);
   const escalas = [...new Set(pecas.map(p => p.e).filter(Boolean))];
-  const temFiltros = pecas.length >= 4 || escalas.length >= 2;
+  /* 7.9: filtros do estúdio (Marvel, DC...) no lugar das escalas; sem nenhum filtro com peça, continua com as escalas */
+  const fls = (Array.isArray(cat.fl) ? cat.fl : []).filter(x => x && x.i && pecas.some(p => (p.l || []).includes(x.i)));
+  const usaFl = fls.length > 0;
+  const temFiltros = pecas.length >= 4 || escalas.length >= 2 || usaFl;
   app.innerHTML = '<header><div class="lg">' + esc(iniciais(cat.estudio)) + '</div><h1>' + esc(cat.estudio || "Catálogo de peças") + '</h1><p>Toque numa peça para ver as fotos</p></header>'
     + (temFiltros ? '<div class="barra-f"><input type="search" id="buscaCat" enterkeyhint="search" autocomplete="off" placeholder="Buscar peça…" aria-label="Buscar peça"><div class="chips" id="chipsEsc"></div></div>' : '')
     + '<div class="g"></div><footer>Catálogo feito com <a href="https://figprice.com.br/" target="_blank" rel="noopener">FigPrice</a></footer>';
@@ -171,7 +174,7 @@ async function carregar(){
   const prontas = [];
   const montarGrade = (inicial) => {
     const q = norm(termo);
-    const vis = pecas.filter(p => (!filtroEsc || p.e === filtroEsc) && (!q || norm((p.n || "") + " " + (p.e || "")).includes(q)));
+    const vis = pecas.filter(p => (!filtroEsc || (usaFl ? (p.l || []).includes(filtroEsc) : p.e === filtroEsc)) && (!q || norm((p.n || "") + " " + (p.e || "")).includes(q)));
     g.classList.toggle("dois", vis.length === 1 || vis.length === 2 || vis.length === 4);
     g.innerHTML = "";
     if (!vis.length){
@@ -192,9 +195,9 @@ async function carregar(){
   };
   const pintarChips = () => {
     const cx = document.getElementById("chipsEsc"); if (!cx) return;
-    if (escalas.length < 2){ cx.style.display = "none"; return; }
+    if (!usaFl && escalas.length < 2){ cx.style.display = "none"; return; }
     cx.innerHTML = "";
-    [["", "Todas (" + pecas.length + ")"], ...escalas.map(e => [e, e])].forEach(([val, txt]) => {
+    [["", "Todas (" + pecas.length + ")"], ...(usaFl ? fls.map(x => [x.i, String(x.n || "")]) : escalas.map(e => [e, e]))].forEach(([val, txt]) => {
       const b = document.createElement("button"); b.type = "button"; b.className = "chip-f" + (filtroEsc === val ? " on" : ""); b.textContent = txt;
       b.onclick = () => { filtroEsc = filtroEsc === val ? "" : val; pintarChips(); montarGrade(false); }; cx.append(b);
     });
